@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Unit {
+  kg
+  l
+  piece
+  g
+  ml
+  pack
+}
+
+enum IngredientCategory {
+  produce
+  meat
+  dairy
+  dry_goods
+  beverage
+  bar
+  frozen
+  bakery
+  cleaning
+  other
+}
+
+enum MovementReason {
+  invoice
+  order
+  manual_adjustment
+  waste
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  businessName String   @default("My Restaurant")
+  currency     String   @default("USD")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ingredients  Ingredient[]
+  distributors Distributor[]
+  recipes      Recipe[]
+}
+
+model Ingredient {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String             @id @default(cuid())
+  name            String
+  unit            Unit
+  currentQuantity Float              @default(0)
+  parLevel        Float              @default(0)
+  costPerUnit     Float              @default(0)
+  category        IngredientCategory
+  coverDays       Int                @default(7)
+  leadTimeDays    Int                @default(1)
+  isActive        Boolean            @default(true)
+  lastUpdated    DateTime           @updatedAt
+  createdAt       DateTime           @default(now())
+
+  distributors     DistributorIngredient[]
+  recipeIngredients RecipeIngredient[]
+  invoiceLineItems  InvoiceLineItem[]
+  stockMovements    StockMovement[]
+
+  @@index([category])
+  @@index([userId])
+}
+
+model Distributor {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String   @id @default(cuid())
+  name                  String
+  contactName           String?
+  phone                 String?
+  email                 String?
+  notes                 String?
+  preferredPaymentTerms String?
+  viber                 String?
+  category              IngredientCategory?
+  deliveryDays          String?
+  minOrderAmount        Float?
+  createdAt             DateTime @default(now())
+
+  ingredientsSupplied DistributorIngredient[]
+  invoices            Invoice[]
+
+  @@index([userId])
+}
+
+model DistributorIngredient {
+  distributorId String
+  ingredientId  String
+  lastPrice     Float?
+  lastOrderedAt DateTime?
+  isPreferred   Boolean   @default(false)
+
+  distributor Distributor @relation(fields: [distributorId], references: [id], onDelete: Cascade)
+  ingredient  Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([distributorId, ingredientId])
+}
+
+model Recipe {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(cuid())
+  name         String
+  category     String
+  sellingPrice Float
+  createdAt    DateTime @default(now())
+
+  ingredients RecipeIngredient[]
+  orders      Order[]
+
+  @@index([userId])
+}
+
+model RecipeIngredient {
+  recipeId         String
+  ingredientId     String
+  quantityRequired Float
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, ingredientId])
+}
+
+model Invoice {
+  id            String   @id @default(cuid())
+  distributorId String
+  date          DateTime @default(now())
+  invoiceNumber String
+  totalAmount   Float    @default(0)
+  createdAt     DateTime @default(now())
+
+  distributor Distributor       @relation(fields: [distributorId], references: [id])
+  lineItems   InvoiceLineItem[]
+
+  @@index([distributorId])
+}
+
+model InvoiceLineItem {
+  id           String @id @default(cuid())
+  invoiceId    String
+  ingredientId String
+  quantity     Float
+  unitPrice    Float
+  totalPrice   Float
+
+  invoice    Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+}
+
+model Order {
+  id           String   @id @default(cuid())
+  date         DateTime @default(now())
+  recipeId     String
+  quantitySold Float
+  createdAt    DateTime @default(now())
+
+  recipe Recipe @relation(fields: [recipeId], references: [id])
+
+  @@index([recipeId])
+}
+
+model StockMovement {
+  id             String         @id @default(cuid())
+  ingredientId   String
+  quantityChange Float
+  reason         MovementReason
+  referenceId    String?
+  timestamp      DateTime       @default(now())
+
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+
+  @@index([ingredientId])
+  @@index([timestamp])
+}
