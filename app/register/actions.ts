@@ -44,5 +44,5 @@ export async function registerAction(
   }
 
   await createSession(user.id);
-  redirect("/");
+  redirect("/onboarding");
 }

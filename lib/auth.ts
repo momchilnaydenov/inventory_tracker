@@ -2,6 +2,8 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
+import { cache } from "react";
+import { db } from "@/lib/db";
 
 const SESSION_COOKIE = "inv_session";
 
@@ -47,6 +49,13 @@ export async function destroySession() {
   store.delete(SESSION_COOKIE);
 }
 
+// Cached per request: a valid token whose user no longer exists (deleted
+// account, reset database) counts as logged out instead of an empty account.
+const userExists = cache(async (id: string) => {
+  const u = await db.user.findUnique({ where: { id }, select: { id: true } });
+  return u !== null;
+});
+
 export async function getSessionUserId(): Promise<string | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
@@ -55,8 +64,8 @@ export async function getSessionUserId(): Promise<string | null> {
   // Do not delete the cookie here: this runs during rendering, where Next
   // only allows cookie writes in Server Actions / Route Handlers. An invalid
   // token is simply treated as logged out.
-  if (!payload) return null;
-  return payload.sub ?? null;
+  if (!payload?.sub) return null;
+  return (await userExists(payload.sub)) ? payload.sub : null;
 }
 
 /**

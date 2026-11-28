@@ -22,7 +22,7 @@ export default async function IngredientDetailPage({
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
 
-  const ingredient = await db.ingredient.findUnique({ where: { id } });
+  const ingredient = await db.ingredient.findFirst({ where: { id, userId } });
   if (!ingredient) notFound();
 
   const [movements, links, availableDistributors, user] = await Promise.all([
@@ -35,7 +35,7 @@ export default async function IngredientDetailPage({
       where: { ingredientId: id },
       include: { distributor: true },
     }),
-    db.distributor.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.distributor.findMany({ where: { userId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.user.findUnique({ where: { id: userId }, select: { businessName: true } }),
   ]);
 

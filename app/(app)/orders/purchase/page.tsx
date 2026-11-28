@@ -21,6 +21,7 @@ export default async function SmartOrderPage({
       select: { businessName: true },
     }),
     db.ingredient.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
       include: {
         distributors: {
@@ -31,6 +32,7 @@ export default async function SmartOrderPage({
       },
     }),
     db.distributor.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
     }),
   ]);

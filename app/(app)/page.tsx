@@ -6,20 +6,28 @@ import { riskRank } from "@/lib/stock";
 import { getStockStatsMap } from "@/lib/stock-server";
 import { PageTransition } from "@/components/PageTransition";
 import { DashboardClient } from "./DashboardClient";
+import { SetupChecklist } from "@/components/SetupChecklist";
+import { getSetupProgress } from "@/lib/onboarding/progress";
+import { ProfitTiles } from "@/components/ProfitTiles";
+import { getProfitSummary } from "@/lib/profit";
 
 export default async function DashboardPage() {
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
 
   const ingredients = await db.ingredient.findMany({
-    where: { isActive: true },
+    where: { userId, isActive: true },
     orderBy: { name: "asc" },
   });
   const statsMap = await getStockStatsMap(ingredients);
 
+  const setup = await getSetupProgress(userId);
+  const checklist = <SetupChecklist items={setup.items} completed={setup.completed} />;
+
   if (ingredients.length === 0) {
     return (
       <PageTransition>
+        {checklist}
         <div className="py-8 text-center">
           <p className="text-4xl">📦</p>
           <h1 className="mt-4 text-xl font-semibold">Welcome / Добре дошли!</h1>
@@ -65,6 +73,7 @@ export default async function DashboardPage() {
       })
     : [];
 
+  const profit = await getProfitSummary(userId, "7d");
   const potentialWaste = risks.filter((r) => r.overstock).length;
 
   const riskSorted = [...atRisk].sort((a, b) => {
@@ -74,12 +83,30 @@ export default async function DashboardPage() {
 
   return (
     <PageTransition>
+      {checklist}
       <DashboardClient
         suppliersTodayCount={supplyLinks.length}
         atRiskCount={atRisk.length}
         potentialWasteCount={potentialWaste}
         riskSorted={riskSorted}
       />
+      {profit.revenue > 0 && (
+        <section className="mt-6">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold">Печалба · последните 7 дни</h2>
+            <Link href="/profit?period=7d" className="text-sm font-medium text-terracotta hover:underline">
+              Детайли →
+            </Link>
+          </div>
+          <ProfitTiles
+            revenue={profit.revenue}
+            foodCost={profit.foodCost}
+            grossProfit={profit.grossProfit}
+            marginPct={profit.marginPct}
+            currency={profit.currency}
+          />
+        </section>
+      )}
     </PageTransition>
   );
 }

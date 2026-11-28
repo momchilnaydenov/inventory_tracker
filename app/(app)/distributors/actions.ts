@@ -56,9 +56,10 @@ function parse(formData: FormData) {
   };
 }
 
-async function assertUniqueName(name: string, exceptId?: string) {
+async function assertUniqueName(userId: string, name: string, exceptId?: string) {
   const dup = await db.distributor.findFirst({
     where: {
+      userId,
       name: { equals: name, mode: "insensitive" },
       ...(exceptId ? { id: { not: exceptId } } : {}),
     },
@@ -71,7 +72,7 @@ export async function createDistributor(_prev: ActionState, formData: FormData):
   const userId = await requireUser();
   try {
     const data = parse(formData);
-    await assertUniqueName(data.name);
+    await assertUniqueName(userId, data.name);
     await db.distributor.create({ data: { ...data, userId } });
   } catch (e) {
     return { error: friendlyError(e) };
@@ -81,10 +82,10 @@ export async function createDistributor(_prev: ActionState, formData: FormData):
 }
 
 export async function updateDistributor(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireUser();
+  const userId = await requireUser();
   try {
     const data = parse(formData);
-    await assertUniqueName(data.name, id);
+    await assertUniqueName(userId, data.name, id);
     await db.distributor.update({ where: { id }, data });
   } catch (e) {
     return { error: friendlyError(e) };

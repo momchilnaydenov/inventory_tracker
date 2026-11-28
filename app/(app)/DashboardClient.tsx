@@ -103,6 +103,21 @@ export function DashboardClient({
           <span>🍽️</span>
           <span>{t("dash_sales")}</span>
         </Link>
+        {[
+          { href: "/forecast", icon: "📈", label: "Прогноза" },
+          { href: "/payroll", icon: "👥", label: "Заплати" },
+          { href: "/profit", icon: "💶", label: "Печалба" },
+          { href: "/invoices/scan", icon: "📷", label: "Сканирай фактура" },
+        ].map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
+          >
+            <span>{l.icon}</span>
+            <span>{l.label}</span>
+          </Link>
+        ))}
       </div>
 
       {/* Risk List */}

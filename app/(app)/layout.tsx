@@ -10,8 +10,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const user = await db.user.findUnique({
     where: { id: userId },
-    select: { businessName: true },
+    select: { businessName: true, onboardingCompletedAt: true },
   });
+  if (user && !user.onboardingCompletedAt) {
+    const owned = await db.ingredient.count({ where: { userId } });
+    if (owned === 0) redirect("/onboarding");
+  }
 
   return (
     <div className="flex min-h-screen">

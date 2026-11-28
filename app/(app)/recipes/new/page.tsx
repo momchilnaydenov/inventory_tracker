@@ -11,6 +11,7 @@ export default async function NewRecipePage() {
   if (!userId) redirect("/login");
 
   const ingredients = await db.ingredient.findMany({
+    where: { userId },
     orderBy: { name: "asc" },
     select: { id: true, name: true, unit: true, costPerUnit: true },
   });

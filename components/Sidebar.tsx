@@ -15,6 +15,9 @@ const links: { href: string; key: TranslationKey }[] = [
   { href: "/invoices", key: "nav_invoices" },
   { href: "/orders", key: "nav_sales" },
   { href: "/distributors", key: "nav_distributors" },
+  { href: "/forecast", key: "nav_forecast" },
+  { href: "/payroll", key: "nav_payroll" },
+  { href: "/profit", key: "nav_profit" },
   { href: "/settings", key: "nav_settings" },
 ];
 

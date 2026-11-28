@@ -11,7 +11,7 @@ export default async function NewIngredientPage() {
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
 
-  const distributors = await db.distributor.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+  const distributors = await db.distributor.findMany({ where: { userId }, orderBy: { name: "asc" }, select: { id: true, name: true } });
 
   return (
     <div>

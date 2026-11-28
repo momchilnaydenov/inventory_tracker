@@ -10,10 +10,12 @@ export default async function OrdersPage() {
 
   const [recipes, recentOrders] = await Promise.all([
     db.recipe.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
       select: { id: true, name: true, sellingPrice: true },
     }),
     db.order.findMany({
+      where: { recipe: { userId } },
       orderBy: { date: "desc" },
       take: 20,
       include: { recipe: { select: { name: true, sellingPrice: true } } },

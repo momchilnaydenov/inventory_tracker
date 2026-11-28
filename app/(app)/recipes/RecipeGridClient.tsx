@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Card } from "@/components/ui";
+import { AllergenBadges } from "@/components/AllergenBadges";
 import { useTranslation } from "@/lib/i18n/context";
 import { dishName, dishCategory, ingredientName, formatIngredientQty } from "@/lib/labels";
 
@@ -10,6 +11,7 @@ type RecipeWithIngredients = {
   name: string;
   category: string;
   sellingPrice: number;
+  allergens: string[];
   ingredients: {
     ingredientId: string;
     quantityRequired: number;
@@ -50,6 +52,12 @@ export function RecipeGridClient({ recipes }: { recipes: RecipeWithIngredients[]
                     {recipe.sellingPrice.toFixed(2)} {locale === "bg" ? "лв" : "$"}
                   </span>
                 </div>
+
+                {recipe.allergens.length > 0 && (
+                  <div className="mt-2">
+                    <AllergenBadges allergens={recipe.allergens} />
+                  </div>
+                )}
 
                 {/* Ingredients needed for 1 dish portion */}
                 <div className="mt-3 pt-3 border-t border-border/60">

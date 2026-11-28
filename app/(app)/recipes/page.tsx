@@ -10,6 +10,7 @@ export default async function RecipesPage() {
   if (!userId) redirect("/login");
 
   const recipes = await db.recipe.findMany({
+    where: { userId },
     orderBy: { name: "asc" },
     include: {
       ingredients: {

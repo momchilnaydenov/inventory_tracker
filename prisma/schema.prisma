@@ -45,9 +45,21 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  // Onboarding
+  restaurantType        String?
+  city                  String?
+  onboardingStep        Int       @default(0)
+  onboardingCompletedAt DateTime?
+
   ingredients  Ingredient[]
   distributors Distributor[]
   recipes      Recipe[]
+  staff        Staff[]
+  payrollRuns  PayrollRun[]
+  events       Event[]
+  forecastRuns ForecastRun[]
+  forecasts    Forecast[]
+  invoiceScans InvoiceScan[]
 }
 
 model Ingredient {
@@ -117,10 +129,12 @@ model Recipe {
   name         String
   category     String
   sellingPrice Float
+  allergens    String[] @default([])
   createdAt    DateTime @default(now())
 
   ingredients RecipeIngredient[]
   orders      Order[]
+  forecasts   Forecast[]
 
   @@index([userId])
 }
@@ -186,4 +200,168 @@ model StockMovement {
 
   @@index([ingredientId])
   @@index([timestamp])
+}
+
+// ── Payroll ──────────────────────────────────────────────
+
+enum PayType {
+  monthly
+  hourly
+  daily
+}
+
+model Staff {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  role      String
+  payType   PayType  @default(monthly)
+  /// monthly: gross salary per month; hourly: per hour; daily: per day
+  rate      Float
+  /// pays the 2nd-pillar pension (ДЗПО) — born after 31.12.1959
+  hasDzpo   Boolean  @default(true)
+  startDate DateTime @default(now())
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  shifts       Shift[]
+  payrollLines PayrollLine[]
+
+  @@index([userId])
+}
+
+model Shift {
+  id           String   @id @default(cuid())
+  staffId      String
+  staff        Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  startAt      DateTime
+  endAt        DateTime
+  breakMinutes Int      @default(0)
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([staffId, startAt])
+}
+
+model PayrollRun {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "YYYY-MM"
+  month             String
+  status            String   @default("draft") // draft | approved
+  totalGross        Float    @default(0)
+  totalNet          Float    @default(0)
+  totalEmployerCost Float    @default(0)
+  createdAt         DateTime @default(now())
+
+  lines PayrollLine[]
+
+  @@unique([userId, month])
+}
+
+model PayrollLine {
+  id               String     @id @default(cuid())
+  runId            String
+  run              PayrollRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  staffId          String
+  staff            Staff      @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  hoursRegular     Float      @default(0)
+  hoursNight       Float      @default(0)
+  hoursHoliday     Float      @default(0)
+  gross            Float
+  employeeContrib  Float
+  incomeTax        Float
+  net              Float
+  employerContrib  Float
+
+  @@index([runId])
+}
+
+/// Global statutory rates (contributions, tax, minimum wage) with an effective date.
+model StatutoryRate {
+  id            String   @id @default(cuid())
+  key           String
+  value         Float
+  effectiveFrom DateTime
+  note          String?
+
+  @@unique([key, effectiveFrom])
+}
+
+// ── Sales forecast ───────────────────────────────────────
+
+model Event {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  date               DateTime
+  startTime          String?
+  venue              String?
+  distanceKm         Float?
+  expectedAttendance Int?
+  type               String   @default("other") // concert | sport | festival | conference | holiday | private | other
+  sourceUrl          String?
+  /// expected sales change in percent, e.g. 35 = +35%
+  upliftPct          Float?
+  reasoning          String?
+  origin             String   @default("manual") // agent | manual | seed
+  createdAt          DateTime @default(now())
+
+  @@index([userId, date])
+}
+
+model ForecastRun {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String   @default("running") // running | done | failed
+  model     String?
+  summary   String?
+  error     String?
+  createdAt DateTime @default(now())
+
+  forecasts Forecast[]
+
+  @@index([userId, createdAt])
+}
+
+model Forecast {
+  id          String      @id @default(cuid())
+  runId       String
+  run         ForecastRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime
+  /// null = whole-restaurant revenue forecast; otherwise units of this recipe
+  recipeId    String?
+  recipe      Recipe?     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  baseline    Float
+  eventUplift Float       @default(0)
+  value       Float
+  low         Float
+  high        Float
+
+  @@index([userId, date])
+  @@index([runId])
+}
+
+// ── Invoice scanning (OCR) ───────────────────────────────
+
+model InvoiceScan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName  String
+  mimeType  String
+  status    String   @default("pending") // pending | parsed | confirmed | failed
+  rawText   String?
+  result    Json?
+  invoiceId String?
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

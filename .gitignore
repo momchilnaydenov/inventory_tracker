@@ -48,3 +48,7 @@ next-env.d.ts
 .windsurf/
 skills-lock.json
 .handoff/*.sql
+
+# local OCR caches
+/.cache/
+/.local-db/

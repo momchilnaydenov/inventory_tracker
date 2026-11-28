@@ -10,6 +10,7 @@ export default async function IngredientsPage() {
   if (!userId) redirect("/login");
 
   const ingredients = await db.ingredient.findMany({
+    where: { userId },
     orderBy: { name: "asc" },
   });
 

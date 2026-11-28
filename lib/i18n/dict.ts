@@ -11,6 +11,9 @@ export const translations = {
     nav_recipes: "Рецепти & Меню",
     nav_invoices: "Фактури",
     nav_sales: "Продажби",
+    nav_forecast: "Прогноза",
+    nav_payroll: "Заплати",
+    nav_profit: "Печалба",
     nav_settings: "Настройки",
     nav_logout: "Изход",
 
@@ -136,6 +139,9 @@ export const translations = {
     nav_recipes: "Recipes & Menu",
     nav_invoices: "Invoices",
     nav_sales: "Sales Log",
+    nav_forecast: "Forecast",
+    nav_payroll: "Payroll",
+    nav_profit: "Profit",
     nav_settings: "Settings",
     nav_logout: "Sign Out",
 

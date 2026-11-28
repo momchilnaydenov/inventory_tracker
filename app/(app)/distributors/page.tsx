@@ -8,6 +8,7 @@ export default async function DistributorsPage() {
   if (!userId) redirect("/login");
 
   const distributors = await db.distributor.findMany({
+    where: { userId },
     orderBy: { name: "asc" },
     include: { _count: { select: { ingredientsSupplied: true } } },
   });

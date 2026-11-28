@@ -10,6 +10,7 @@ export default async function InvoicesPage() {
   if (!userId) redirect("/login");
 
   const invoices = await db.invoice.findMany({
+    where: { distributor: { userId } },
     orderBy: { date: "desc" },
     include: {
       distributor: { select: { name: true } },
@@ -28,12 +29,20 @@ export default async function InvoicesPage() {
           <h1 className="text-xl font-semibold">Фактури & Доставки</h1>
           <p className="text-xs text-fg-muted">История на приети доставки и фактури от доставчици</p>
         </div>
-        <Link
-          href="/invoices/new"
-          className="rounded-full bg-terracotta px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
-        >
-          + Вход на фактура
-        </Link>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Link
+            href="/invoices/scan"
+            className="inline-flex min-h-11 items-center rounded-full border border-terracotta px-4 py-2 text-sm font-medium text-terracotta hover:bg-terracotta/10 transition-all"
+          >
+            📷 Сканирай фактура
+          </Link>
+          <Link
+            href="/invoices/new"
+            className="inline-flex min-h-11 items-center rounded-full bg-terracotta px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
+          >
+            + Вход на фактура
+          </Link>
+        </div>
       </div>
 
       {invoices.length === 0 ? (

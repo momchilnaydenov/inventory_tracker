@@ -18,8 +18,8 @@ export default async function DistributorDetailPage({
   if (!userId) redirect("/login");
 
   const [distributor, user] = await Promise.all([
-    db.distributor.findUnique({
-      where: { id },
+    db.distributor.findFirst({
+      where: { id, userId },
       include: {
         ingredientsSupplied: { include: { ingredient: true } },
         _count: { select: { invoices: true } },

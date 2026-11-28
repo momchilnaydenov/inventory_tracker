@@ -9,6 +9,10 @@ export type StockStats = {
   daysLeft: number | null;
   risk: RiskLevel;
   suggestedQty: number;
+  /** set only when a sales forecast raised usage/suggestion above history */
+  forecastBoosted?: boolean;
+  /** suggestion without the forecast (only set when forecastBoosted) */
+  suggestedQtyBase?: number;
 };
 
 type StatsIngredient = {
@@ -33,6 +37,41 @@ function round2(n: number): number {
  * ingredient tracked for only 3 days would have its usage underestimated ~4.7x.
  */
 export function computeStockStats(
+  ing: StatsIngredient,
+  movementsLast14Days: Movement[],
+  firstMovementAt: Date | null,
+  now: Date,
+  forecastDailyUsage?: number
+): StockStats {
+  const base = computeStockStatsBase(ing, movementsLast14Days, firstMovementAt, now);
+  if (!forecastDailyUsage || forecastDailyUsage <= base.avgDailyUsage) return base;
+
+  // Forecast expects more consumption than history: use the higher usage.
+  const usage = forecastDailyUsage;
+  const suggestedQty = round2(
+    Math.max(ing.coverDays * usage - ing.currentQuantity, ing.parLevel - ing.currentQuantity, 0)
+  );
+  if (base.risk === "grey") {
+    // no baseline: keep grey, only raise the suggestion
+    return {
+      ...base,
+      suggestedQty: Math.max(base.suggestedQty, suggestedQty),
+      forecastBoosted: suggestedQty > base.suggestedQty,
+      suggestedQtyBase: base.suggestedQty,
+    };
+  }
+  const daysLeft = ing.currentQuantity / usage;
+  return {
+    avgDailyUsage: usage,
+    daysLeft,
+    risk: riskFromDaysLeft(daysLeft, ing.leadTimeDays),
+    suggestedQty,
+    forecastBoosted: suggestedQty > base.suggestedQty,
+    suggestedQtyBase: base.suggestedQty,
+  };
+}
+
+function computeStockStatsBase(
   ing: StatsIngredient,
   movementsLast14Days: Movement[],
   firstMovementAt: Date | null,

@@ -61,9 +61,10 @@ function parseForm(formData: FormData) {
   return { name, unit: unit as Unit, category: category as IngredientCategory, parLevel, costPerUnit, coverDays, leadTimeDays };
 }
 
-async function assertUniqueName(name: string, exceptId?: string) {
+async function assertUniqueName(userId: string, name: string, exceptId?: string) {
   const dup = await db.ingredient.findFirst({
     where: {
+      userId,
       name: { equals: name, mode: "insensitive" },
       ...(exceptId ? { id: { not: exceptId } } : {}),
     },
@@ -78,7 +79,7 @@ export async function createIngredient(_prev: ActionState, formData: FormData): 
     const { name, unit, category, parLevel, costPerUnit, coverDays, leadTimeDays } = parseForm(formData);
     const currentQuantity = parseNumber(formData.get("currentQuantity"), "Текуща наличност");
     const preferredDistributorId = String(formData.get("preferredDistributorId") ?? "").trim();
-    await assertUniqueName(name);
+    await assertUniqueName(userId, name);
     await db.$transaction(async (tx) => {
       const created = await tx.ingredient.create({
         data: { userId, name, unit, category, parLevel, costPerUnit, currentQuantity, coverDays, leadTimeDays },
@@ -104,10 +105,10 @@ export async function createIngredient(_prev: ActionState, formData: FormData): 
 }
 
 export async function updateIngredient(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireUser();
+  const userId = await requireUser();
   try {
     const { name, unit, category, parLevel, costPerUnit, coverDays, leadTimeDays } = parseForm(formData);
-    await assertUniqueName(name, id);
+    await assertUniqueName(userId, name, id);
     await db.ingredient.update({
       where: { id },
       data: { name, unit, category, parLevel, costPerUnit, coverDays, leadTimeDays },

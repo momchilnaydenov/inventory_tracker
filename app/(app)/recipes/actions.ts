@@ -13,6 +13,9 @@ export async function createRecipeAction(formData: FormData) {
   const category = (formData.get("category") as string)?.trim() || "Основни";
   const sellingPrice = parseFloat(formData.get("sellingPrice") as string) || 0;
 
+  const validAllergens = ["gluten", "dairy", "eggs", "nuts", "fish", "soy", "celery", "mustard", "sesame", "sulphites"];
+  const allergens = (formData.getAll("allergens") as string[]).filter((a) => validAllergens.includes(a));
+
   const ingredientIds = formData.getAll("ingredientId[]") as string[];
   const quantitiesRequired = formData.getAll("quantityRequired[]") as string[];
 
@@ -24,6 +27,7 @@ export async function createRecipeAction(formData: FormData) {
       name,
       category,
       sellingPrice,
+      allergens,
     },
   });
 
@@ -54,6 +58,9 @@ export async function updateRecipeAction(id: string, formData: FormData) {
   const category = (formData.get("category") as string)?.trim() || "Основни";
   const sellingPrice = parseFloat(formData.get("sellingPrice") as string) || 0;
 
+  const validAllergens = ["gluten", "dairy", "eggs", "nuts", "fish", "soy", "celery", "mustard", "sesame", "sulphites"];
+  const allergens = (formData.getAll("allergens") as string[]).filter((a) => validAllergens.includes(a));
+
   const ingredientIds = formData.getAll("ingredientId[]") as string[];
   const quantitiesRequired = formData.getAll("quantityRequired[]") as string[];
 
@@ -65,6 +72,7 @@ export async function updateRecipeAction(id: string, formData: FormData) {
       name,
       category,
       sellingPrice,
+      allergens,
     },
   });
 

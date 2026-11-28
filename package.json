@@ -8,26 +8,32 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx prisma/seed.ts",
-    "mobile": "cd expo-app && npx expo start"
+    "mobile": "cd expo-app && npx expo start",
+    "db:seed-demo": "tsx prisma/seed-demo.ts",
+    "db:start": "sh scripts/db-start.sh"
   },
-
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@prisma/adapter-pg": "^7.9.0",
     "@prisma/client": "^7.9.0",
     "@react-pdf/renderer": "^4.5.1",
     "bcryptjs": "^3.0.3",
+    "exceljs": "^4.4.0",
     "framer-motion": "^12.42.2",
+    "jimp": "^1.7.0",
     "jsonwebtoken": "^9.0.3",
     "next": "16.2.10",
     "papaparse": "^5.5.4",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.22.0",
     "prisma": "^7.9.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.10.0",
+    "tesseract.js": "^7.0.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

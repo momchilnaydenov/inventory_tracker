@@ -11,10 +11,12 @@ export default async function NewInvoicePage() {
 
   const [distributors, ingredients] = await Promise.all([
     db.distributor.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
       select: { id: true, name: true },
     }),
     db.ingredient.findMany({
+      where: { userId },
       orderBy: { name: "asc" },
       select: { id: true, name: true, unit: true, costPerUnit: true },
     }),

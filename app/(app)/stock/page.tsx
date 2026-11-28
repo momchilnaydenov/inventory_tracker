@@ -22,7 +22,7 @@ export default async function StockPage({
   const riskOnly = tab === "risk";
 
   const ingredients = await db.ingredient.findMany({
-    where: { isActive: true },
+    where: { userId, isActive: true },
     orderBy: [{ category: "asc" }, { name: "asc" }],
   });
 

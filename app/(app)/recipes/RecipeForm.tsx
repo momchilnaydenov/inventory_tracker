@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input, Label, PrimaryButton, SecondaryButton, Select } from "@/components/ui";
 import { unitLabel, ingredientName } from "@/lib/labels";
+import { ALLERGENS } from "@/components/AllergenBadges";
 import { useTranslation } from "@/lib/i18n/context";
 
 type IngredientOption = { id: string; name: string; unit: string; costPerUnit: number };
@@ -22,6 +23,7 @@ export function RecipeForm({
     name: string;
     category: string;
     sellingPrice: number;
+    allergens?: string[];
     rows: { ingredientId: string; quantityRequired: number }[];
   };
 }) {
@@ -35,6 +37,7 @@ export function RecipeForm({
         }))
       : [{ key: 0, ingredientId: ingredients[0]?.id ?? "", quantityRequired: "" }]
   );
+  const [allergens, setAllergens] = useState<string[]>(initial?.allergens ?? []);
   const [sellingPrice, setSellingPrice] = useState(initial?.sellingPrice ?? 0);
   const nextKey = useMemo(() => rows.reduce((m, r) => Math.max(m, r.key), 0) + 1, [rows]);
 
@@ -81,6 +84,36 @@ export function RecipeForm({
           value={sellingPrice}
           onChange={(e) => setSellingPrice(Number(e.target.value) || 0)}
         />
+      </div>
+
+      <div>
+        <Label>Алергени</Label>
+        <div className="flex flex-wrap gap-2">
+          {ALLERGENS.map((a) => {
+            const on = allergens.includes(a.key);
+            return (
+              <button
+                key={a.key}
+                type="button"
+                aria-pressed={on}
+                onClick={() =>
+                  setAllergens((cur) => (on ? cur.filter((k) => k !== a.key) : [...cur, a.key]))
+                }
+                className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
+                  on
+                    ? "border-amber-400 bg-amber-100 text-amber-900"
+                    : "border-border bg-card text-fg-muted hover:text-fg"
+                }`}
+              >
+                {on ? "✓ " : ""}
+                {a.label}
+              </button>
+            );
+          })}
+        </div>
+        {allergens.map((k) => (
+          <input key={k} type="hidden" name="allergens" value={k} />
+        ))}
       </div>
 
       <div>

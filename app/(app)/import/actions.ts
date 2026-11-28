@@ -79,7 +79,7 @@ export async function importIngredients(rows: ImportRow[]): Promise<ImportResult
     const par = isNaN(row.par) ? 0 : row.par;
 
     const existing = await db.ingredient.findFirst({
-      where: { name: { equals: row.name.trim(), mode: "insensitive" } },
+      where: { userId, name: { equals: row.name.trim(), mode: "insensitive" } },
     });
 
     if (existing) {
