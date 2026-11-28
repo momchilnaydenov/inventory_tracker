@@ -6,17 +6,28 @@ import {
   TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
-  StatusBar,
   Platform,
 } from "react-native";
 import { WebView } from "react-native-webview";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import Constants from "expo-constants";
 
-// Default server URL. For local dev in Expo Go: replace localhost with your local LAN IP (e.g. http://192.168.1.50:3000)
-const DEFAULT_URL = "http://localhost:3000";
+// In Expo Go, hostUri is the Mac's LAN address the phone used to load this
+// bundle (e.g. "192.168.5.191:8081"). The Next.js dev server runs on the same
+// machine on port 3000, so reuse that host. Can still be changed via ⚙ Server.
+const lanHost = Constants.expoConfig?.hostUri?.split(":")[0];
+const DEFAULT_URL = lanHost ? `http://${lanHost}:3000` : "http://localhost:3000";
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <StockLineShell />
+    </SafeAreaProvider>
+  );
+}
+
+function StockLineShell() {
   const [targetUrl, setTargetUrl] = useState(DEFAULT_URL);
   const [inputUrl, setInputUrl] = useState(DEFAULT_URL);
   const [loading, setLoading] = useState(true);
@@ -36,8 +47,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ExpoStatusBar style="light" backgroundColor="#C1633B" />
-      <StatusBar barStyle="light-content" backgroundColor="#C1633B" />
+      <ExpoStatusBar style="light" />
 
       {/* Top Header Bar */}
       <View style={styles.header}>
@@ -207,7 +217,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   loaderContainer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#FAF7F5",
     justifyContent: "center",
     alignItems: "center",
