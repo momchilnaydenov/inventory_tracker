@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { X } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth";
 import { fromSofia, sofiaParts, ymdOf, isHoliday } from "@/lib/payroll/calc";
@@ -48,13 +49,14 @@ export default async function ShiftsPage({ searchParams }: { searchParams: Promi
   const range = `${dayLabel(monday).slice(3)} – ${dayLabel(sunday).slice(3)}.${sunday.slice(0, 4)}`;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">Смени</h1>
       <div className="flex items-center justify-between gap-2">
         <Link href={`/payroll/shifts?week=${addDays(monday, -7)}`} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-medium">← Предишна</Link>
         <div className="text-center">
-          <p className="text-sm font-semibold">{range}</p>
+          <p className="text-base font-semibold">{range}</p>
           {monday !== mondayOf(today) && (
-            <Link href="/payroll/shifts" className="text-xs text-terracotta">Към тази седмица</Link>
+            <Link href="/payroll/shifts" className="text-sm text-terracotta">Към тази седмица</Link>
           )}
         </div>
         <Link href={`/payroll/shifts?week=${nextMonday}`} className="inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-medium">Следваща →</Link>
@@ -71,25 +73,28 @@ export default async function ShiftsPage({ searchParams }: { searchParams: Promi
               return (
                 <li key={s.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <p className="font-medium">{s.name} <span className="text-sm font-normal text-fg-muted">· {s.role}</span></p>
-                    <span className="text-sm font-medium text-terracotta">{Math.round((totalMin / 60) * 100) / 100} ч</span>
+                    <div>
+                      <p className="text-base font-medium">{s.name}</p>
+                      <p className="text-sm text-fg-muted">{s.role}</p>
+                    </div>
+                    <span className="text-base font-semibold text-terracotta">{Math.round((totalMin / 60) * 100) / 100} ч</span>
                   </div>
                   {s.shifts.length === 0 ? (
-                    <p className="mt-2 text-sm text-fg-muted">Няма смени тази седмица.</p>
+                    <p className="mt-2 text-sm text-fg-muted">Няма смени.</p>
                   ) : (
                     <ul className="mt-2 divide-y divide-border/70">
                       {s.shifts.map((sh) => {
                         const ymd = ymdOf(sh.startAt);
                         return (
                           <li key={sh.id} className="flex min-h-11 items-center justify-between gap-2 py-1.5">
-                            <div className="text-sm">
+                            <div className="text-base">
                               <span className="font-medium">{dayLabel(ymd)}</span>{" "}
                               {hhmm(sh.startAt)}–{hhmm(sh.endAt)}
                               {sh.breakMinutes > 0 && <span className="text-fg-muted"> · почивка {sh.breakMinutes} мин</span>}
-                              {isHoliday(ymd) && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">празник</span>}
+                              {isHoliday(ymd) && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800">празник</span>}
                             </div>
                             <form action={deleteShift.bind(null, sh.id)}>
-                              <button type="submit" aria-label="Изтрий смяната" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm text-brick hover:bg-brick/10">✕</button>
+                              <button type="submit" aria-label="Изтрий смяната" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-brick hover:bg-brick/10"><X className="h-5 w-5" /></button>
                             </form>
                           </li>
                         );

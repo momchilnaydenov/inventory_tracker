@@ -11,14 +11,12 @@ export default async function ScanInvoicePage() {
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <Link href="/invoices" className="text-xs text-fg-muted hover:underline">
-          ← Фактури
+      <div className="mb-6">
+        <Link href="/invoices" className="inline-flex min-h-11 items-center text-base font-medium text-terracotta">
+          ← Назад
         </Link>
         <h1 className="text-xl font-semibold">Сканиране на фактура</h1>
-        <p className="text-xs text-fg-muted">
-          Снимайте или качете фактура (снимка или PDF) и ние ще разпознаем доставчика и артикулите.
-        </p>
+        <p className="text-sm text-fg-muted">Снимка или PDF.</p>
       </div>
       <Card>
         <ScanUploader />

@@ -24,16 +24,16 @@ function DishList({ title, dishes, currency }: { title: string; dishes: DishProf
           {dishes.map((d, i) => (
             <li key={d.recipeId} className="flex items-center justify-between gap-3 py-2.5 min-h-11">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-fg truncate">
+                <p className="text-base font-medium text-fg truncate">
                   {i + 1}. {d.name}
                 </p>
-                <p className="text-xs text-fg-muted">{d.quantity} продадени</p>
+                <p className="text-sm text-fg-muted">{d.quantity} продадени</p>
               </div>
               <div className="text-right shrink-0">
-                <p className={`text-sm font-semibold tabular-nums ${d.profit >= 0 ? "text-sage-dark" : "text-brick-dark"}`}>
+                <p className={`text-base font-semibold tabular-nums ${d.profit >= 0 ? "text-sage-dark" : "text-brick-dark"}`}>
                   {formatMoney(d.profit, currency)}
                 </p>
-                <p className="text-xs text-fg-muted tabular-nums">{d.marginPct.toFixed(1)}% марж</p>
+                <p className="text-sm text-fg-muted tabular-nums">{d.marginPct.toFixed(1)}% марж</p>
               </div>
             </li>
           ))}
@@ -57,19 +57,16 @@ export default async function ProfitPage({
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Печалба</h1>
-        <p className="text-xs text-fg-muted">Оборот, себестойност и марж по ястия</p>
-      </div>
+      <h1 className="mb-4 text-xl font-semibold">Печалба</h1>
 
-      <div className="mb-4 inline-flex rounded-full border border-border bg-card p-1" role="tablist">
+      <div className="mb-6 inline-flex rounded-full border border-border bg-card p-1" role="tablist">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/profit?period=${t.key}`}
             role="tab"
             aria-selected={period === t.key}
-            className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-11 items-center rounded-full px-5 text-base font-medium transition-colors ${
               period === t.key ? "bg-terracotta text-white" : "text-fg-muted hover:text-fg"
             }`}
           >
@@ -86,14 +83,14 @@ export default async function ProfitPage({
         currency={s.currency}
       />
 
-      <div className="mt-4">
+      <div className="mt-6">
         <Card>
           <h2 className="text-base font-semibold text-fg mb-3">Оборот и себестойност по дни</h2>
           <ProfitChart data={s.daily} currency={s.currency} />
         </Card>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
         <DishList title="Топ 5 по печалба" dishes={s.topByProfit} currency={s.currency} />
         <DishList title="5 с най-нисък марж" dishes={s.lowestMargin} currency={s.currency} />
       </div>

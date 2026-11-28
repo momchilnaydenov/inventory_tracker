@@ -13,7 +13,8 @@ export default async function RunsPage() {
   const current = ymdOf(new Date()).slice(0, 7);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">Ведомости</h1>
       <ComputeRunForm defaultMonth={current} />
       <ul className="flex flex-col gap-3">
         {runs.length === 0 && (
@@ -23,12 +24,12 @@ export default async function RunsPage() {
           <li key={r.id}>
             <Link href={`/payroll/runs/${r.id}`} className="block rounded-2xl border border-border bg-card px-4 py-4 shadow-sm hover:bg-card-alt/60">
               <div className="flex items-center justify-between">
-                <p className="font-medium capitalize">{monthLabel(r.month)}</p>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${r.status === "approved" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                <p className="text-base font-medium capitalize">{monthLabel(r.month)}</p>
+                <span className={`rounded-full px-2.5 py-1 text-sm font-medium ${r.status === "approved" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
                   {r.status === "approved" ? "Одобрена" : "Чернова"}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-fg-muted">Бруто {fmtEur(r.totalGross)} · Нето {fmtEur(r.totalNet)} · Разход {fmtEur(r.totalEmployerCost)}</p>
+              <p className="mt-1 text-sm text-fg-muted">Нето {fmtEur(r.totalNet)}</p>
             </Link>
           </li>
         ))}

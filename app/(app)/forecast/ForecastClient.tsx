@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useState, useTransition } from "react";
 import {
   ComposedChart,
@@ -90,7 +91,7 @@ export function RunHeader({
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-fg-muted">Град</p>
+          <p className="text-sm font-medium uppercase tracking-wider text-fg-muted">Град</p>
           {editing ? (
             <div className="mt-1 flex items-center gap-2">
               <Input
@@ -108,7 +109,7 @@ export function RunHeader({
               onClick={() => setEditing(true)}
               className="mt-1 min-h-11 text-left text-lg font-semibold text-fg underline decoration-dotted underline-offset-4"
             >
-              {cityVal} <span className="text-xs font-normal text-fg-muted">(промени)</span>
+              {cityVal} <span className="text-sm font-normal text-fg-muted">(промени)</span>
             </button>
           )}
         </div>
@@ -116,7 +117,7 @@ export function RunHeader({
           <PrimaryButton onClick={run} disabled={running}>
             {running ? "Агентът работи… (до 45 сек)" : "Пусни агента"}
           </PrimaryButton>
-          <span className="text-xs text-fg-muted">
+          <span className="text-sm text-fg-muted">
             {lastRun ? `последно пускане: ${lastRun}` : "още не е пускан"}
           </span>
         </div>
@@ -143,7 +144,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="rounded-xl border border-border bg-white p-3 text-xs shadow-md">
+    <div className="rounded-xl border border-border bg-white p-3 text-sm shadow-md">
       <p className="font-semibold">{d.label}</p>
       <p>Прогноза: {Math.round(d.value)} €</p>
       <p className="text-fg-muted">Обичайно: {Math.round(d.baseline)} €</p>
@@ -177,7 +178,7 @@ export function RevenueChart({ data }: { data: ChartDay[] }) {
           <Line dataKey="baseline" stroke="#736A5E" strokeDasharray="4 3" dot={false} strokeWidth={1.5} />
         </ComposedChart>
       </ResponsiveContainer>
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-muted">
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
         <span><span className="inline-block h-2.5 w-2.5 rounded-sm bg-sage" /> обичаен ден</span>
         <span><span className="inline-block h-2.5 w-2.5 rounded-sm bg-terracotta" /> ден със събитие</span>
         <span>пунктир: без събития · сянка: диапазон</span>
@@ -207,7 +208,7 @@ export function EventList({ events }: { events: EventRow[] }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-medium">{e.name}</p>
-              <p className="text-xs text-fg-muted">
+              <p className="text-sm text-fg-muted">
                 {e.date} · {TYPE_LABEL[e.type] ?? e.type}
                 {e.venue ? ` · ${e.venue}` : ""}
                 {e.distanceKm != null ? ` · ${e.distanceKm} км` : ""}
@@ -216,7 +217,7 @@ export function EventList({ events }: { events: EventRow[] }) {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {e.upliftPct != null && (
-                <span className="rounded-full bg-terracotta/10 px-2.5 py-1 text-xs font-semibold text-terracotta">
+                <span className="rounded-full bg-terracotta/10 px-2.5 py-1 text-sm font-semibold text-terracotta">
                   {e.upliftPct > 0 ? "+" : ""}
                   {e.upliftPct}%
                 </span>
@@ -227,12 +228,12 @@ export function EventList({ events }: { events: EventRow[] }) {
                 onClick={() => start(async () => void (await deleteEventAction(e.id)))}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-fg-muted hover:bg-border/50"
               >
-                ✕
+                <X className="h-5 w-5" />
               </button>
             </div>
           </div>
           {e.reasoning && <p className="mt-1 text-sm">{e.reasoning}</p>}
-          <div className="mt-1 text-xs">
+          <div className="mt-1 text-sm">
             {e.sourceUrl ? (
               <a href={e.sourceUrl} target="_blank" rel="noreferrer" className="text-terracotta underline">
                 източник

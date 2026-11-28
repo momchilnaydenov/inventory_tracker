@@ -73,7 +73,7 @@ export function InvoiceForm({
           <button
             type="button"
             onClick={addRow}
-            className="text-xs font-semibold text-terracotta hover:text-terracotta-dark"
+            className="text-sm font-semibold text-terracotta hover:text-terracotta-dark"
           >
             + Добави артикул
           </button>
@@ -131,7 +131,7 @@ export function InvoiceForm({
                       }
                       className="w-20 sm:w-24"
                     />
-                    <span className="w-8 text-xs text-fg-muted shrink-0">{ing ? unitLabel(ing.unit) : ""}</span>
+                    <span className="w-8 text-sm text-fg-muted shrink-0">{ing ? unitLabel(ing.unit) : ""}</span>
                   </div>
                   <Input
                     name="unitPrice[]"
@@ -146,13 +146,13 @@ export function InvoiceForm({
                     }
                     className="w-24"
                   />
-                  <span className="w-20 text-right text-xs font-semibold tabular-nums text-fg">
+                  <span className="w-20 text-right text-sm font-semibold tabular-nums text-fg">
                     {lineTotal.toFixed(2)} лв
                   </span>
                   <button
                     type="button"
                     onClick={() => removeRow(row.key)}
-                    className="text-xs font-medium text-brick hover:text-brick-dark px-1 py-1"
+                    className="text-sm font-medium text-brick hover:text-brick-dark px-1 py-1"
                   >
                     Премахни
                   </button>
@@ -161,8 +161,8 @@ export function InvoiceForm({
             })}
           </AnimatePresence>
           {ingredients.length === 0 && (
-            <p className="text-xs text-fg-muted">
-              Няма налични съставки. Първо създайте съставки в меню "Съставки".
+            <p className="text-sm text-fg-muted">
+              Първо добавете съставки.
             </p>
           )}
         </div>

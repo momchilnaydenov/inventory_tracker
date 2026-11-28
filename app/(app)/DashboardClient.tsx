@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { MessageCircle, ChevronRight } from "lucide-react";
+import { openAssistant } from "@/lib/assistant/events";
 import { useTranslation } from "@/lib/i18n/context";
 import {
   ingredientName,
@@ -37,122 +39,74 @@ export function DashboardClient({
   const { t, locale } = useTranslation();
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">{t("dash_title")}</h1>
-          <p className="text-xs text-fg-muted">{t("dash_subtitle")}</p>
-        </div>
-        <Link
-          href="/orders/purchase"
-          className="rounded-full bg-terracotta px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-terracotta-dark transition-all"
-        >
-          {t("dash_make_order")}
-        </Link>
-      </div>
+    <div className="space-y-6">
+      <h1 className="text-xl font-semibold">{t("dash_title")}</h1>
 
       {/* Metric Tiles */}
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <Link
           href="/distributors"
-          className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-terracotta/40 transition-all"
+          className="rounded-2xl border border-border bg-card p-3 shadow-sm hover:border-terracotta/40 transition-all"
         >
-          <p className="text-2xl font-bold text-terracotta">{suppliersTodayCount}</p>
-          <p className="mt-1 text-xs text-fg-muted leading-tight">{t("dash_suppliers_today")}</p>
+          <p className="text-2xl font-semibold tabular-nums text-terracotta">{suppliersTodayCount}</p>
+          <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_suppliers_today")}</p>
         </Link>
         <Link
           href="/stock?tab=risk"
-          className="rounded-2xl border border-border bg-card p-4 shadow-sm hover:border-brick/40 transition-all"
+          className="rounded-2xl border border-border bg-card p-3 shadow-sm hover:border-brick/40 transition-all"
         >
-          <p className="text-2xl font-bold text-brick">{atRiskCount}</p>
-          <p className="mt-1 text-xs text-fg-muted leading-tight">{t("dash_risk_ingredients")}</p>
+          <p className="text-2xl font-semibold tabular-nums text-brick">{atRiskCount}</p>
+          <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_risk_ingredients")}</p>
         </Link>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <p className="text-2xl font-bold text-amber">{potentialWasteCount}</p>
-          <p className="mt-1 text-xs text-fg-muted leading-tight">{t("dash_overstock")}</p>
+        <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
+          <p className="text-2xl font-semibold tabular-nums text-amber-dark">{potentialWasteCount}</p>
+          <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_overstock")}</p>
         </div>
       </div>
 
-      {/* Quick Action Shortcuts */}
-      <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <Link
-          href="/invoices/new"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
-        >
-          <span>🧾</span>
-          <span>{t("dash_invoice_in")}</span>
-        </Link>
-        <Link
-          href="/stock/waste"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
-        >
-          <span>🗑️</span>
-          <span>{t("dash_log_waste")}</span>
-        </Link>
-        <Link
-          href="/recipes"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
-        >
-          <span>👨‍🍳</span>
-          <span>{t("dash_recipes")}</span>
-        </Link>
-        <Link
-          href="/orders"
-          className="flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
-        >
-          <span>🍽️</span>
-          <span>{t("dash_sales")}</span>
-        </Link>
-        {[
-          { href: "/forecast", icon: "📈", label: "Прогноза" },
-          { href: "/payroll", icon: "👥", label: "Заплати" },
-          { href: "/profit", icon: "💶", label: "Печалба" },
-          { href: "/invoices/scan", icon: "📷", label: "Сканирай фактура" },
-        ].map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-card-alt p-2.5 text-xs font-semibold text-fg hover:bg-card transition-all"
-          >
-            <span>{l.icon}</span>
-            <span>{l.label}</span>
-          </Link>
-        ))}
-      </div>
+      <button
+        type="button"
+        onClick={() => openAssistant()}
+        className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 text-left text-base font-medium shadow-sm hover:bg-card-alt transition-colors"
+      >
+        <MessageCircle className="h-5 w-5 text-terracotta" />
+        <span className="flex-1">Попитай асистента</span>
+        <ChevronRight className="h-5 w-5 text-fg-muted" />
+      </button>
 
       {/* Risk List */}
-      <div className="mt-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-fg-muted">
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-base font-semibold">
             {t("dash_risk_ingredients")} ({atRiskCount})
           </h2>
-          <Link href="/stock?tab=risk" className="text-sm font-medium text-terracotta hover:underline">
+          <Link href="/stock?tab=risk" className="inline-flex min-h-11 items-center text-sm font-medium text-terracotta hover:underline">
             {t("dash_all_stock")}
           </Link>
         </div>
 
         {riskSorted.length === 0 ? (
-          <div className="mt-3 rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-fg-muted">
+          <div className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-base text-fg-muted">
             {t("dash_no_risk")}
           </div>
         ) : (
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="flex flex-col gap-3">
             {riskSorted.map(({ ing, risk, suggested, daysLeft }) => (
               <li key={ing.id}>
                 <Link
                   href={`/ingredients/${ing.id}`}
-                  className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 shadow-sm hover:bg-card-alt/80 transition-all"
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm hover:bg-card-alt/80 transition-all"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{ingredientName(ing.name, locale)}</p>
-                    <p className="text-xs text-fg-muted mt-0.5">
-                      {t("dash_available")}: {formatIngredientQty(ing.currentQuantity, ing.unit, locale)}
+                    <p className="truncate text-base font-medium">{ingredientName(ing.name, locale)}</p>
+                    <p className="text-sm text-fg-muted">
+                      {formatIngredientQty(ing.currentQuantity, ing.unit, locale)}
                       {suggested > 0 &&
                         ` · ${t("dash_order_qty")} ${formatIngredientQty(suggested, ing.unit, locale)}`}
                     </p>
                   </div>
                   <span
-                    className={`ml-3 shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${riskColor(
+                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${riskColor(
                       risk
                     )}`}
                   >
@@ -163,7 +117,7 @@ export function DashboardClient({
             ))}
           </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }

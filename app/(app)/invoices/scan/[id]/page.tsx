@@ -18,11 +18,11 @@ export default async function ReviewScanPage({ params }: { params: Promise<{ id:
 
   const header = (
     <div className="mb-4">
-      <Link href="/invoices/scan" className="text-xs text-fg-muted hover:underline">
+      <Link href="/invoices/scan" className="text-sm text-fg-muted hover:underline">
         ← Ново сканиране
       </Link>
       <h1 className="text-xl font-semibold">Преглед на фактурата</h1>
-      <p className="text-xs text-fg-muted">{scan.fileName}</p>
+      <p className="text-sm text-fg-muted">{scan.fileName}</p>
     </div>
   );
 

@@ -75,39 +75,38 @@ export default async function IngredientDetailPage({
 
   return (
     <PageTransition>
-      <div className="flex items-center gap-3">
-        <Link href="/ingredients" className="inline-flex min-h-11 items-center py-2 pr-3 text-terracotta hover:underline text-sm font-medium">← Назад към съставите</Link>
-      </div>
+      <div className="space-y-6">
+      <Link href="/ingredients" className="inline-flex min-h-11 items-center text-base font-medium text-terracotta hover:underline">← Назад</Link>
 
       {/* Header */}
-      <div className="mt-4 flex items-start justify-between">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold">{ingredientName(ingredient.name, "bg")}</h1>
           <p className="text-sm text-fg-muted">{categoryLabel(ingredient.category)}</p>
         </div>
-        <span className={`rounded-full border px-3 py-1 text-sm font-medium ${riskColor(risk)}`}>
-          {riskLabel(risk)} · {formatDaysLeft(stats.daysLeft)}
+        <span className={`shrink-0 rounded-full border px-3 py-1 text-sm font-medium ${riskColor(risk)}`}>
+          {riskLabel(risk)}
         </span>
       </div>
 
       {/* Current stock */}
-      <div className={`mt-4 rounded-2xl border p-5 text-center ${riskColor(risk)}`}>
+      <div className={`rounded-2xl border p-5 text-center ${riskColor(risk)}`}>
         <p className="text-4xl font-bold tabular-nums">{formatQtyVal(ingredient.currentQuantity, ingredient.unit)}</p>
-        <p className="mt-1 text-sm font-medium">{unit} в наличност</p>
-        <p className="mt-1 text-sm font-semibold">Остават: {formatDaysLeft(stats.daysLeft)}</p>
-        <p className="mt-1 text-xs opacity-80">Минимум (Пар): {formatIngredientQty(ingredient.parLevel, ingredient.unit)} · Ед. цена: {ingredient.costPerUnit.toFixed(2)} лв</p>
+        <p className="mt-1 text-base font-medium">{unit} в наличност</p>
+        <p className="mt-1 text-base">Остават: {formatDaysLeft(stats.daysLeft)}</p>
+        <p className="mt-2 text-sm opacity-80">Минимум {formatIngredientQty(ingredient.parLevel, ingredient.unit)} · {ingredient.costPerUnit.toFixed(2)} лв/ед.</p>
       </div>
 
 
       {/* Chart */}
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="mb-2 text-sm font-semibold text-fg-muted">Графика на наличността</h2>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="mb-3 text-base font-semibold">Графика на наличността</h2>
         <StockChart data={chartData} unit={unit} />
       </div>
 
       {/* Adjust stock */}
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="text-sm font-semibold">Бърза корекция на наличност</h2>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="text-base font-semibold">Коригирай наличност</h2>
         <form action={adjustWithId} className="mt-3 flex gap-3">
           <div className="flex-1">
             <Input
@@ -126,15 +125,15 @@ export default async function IngredientDetailPage({
 
       {/* Audit History Log */}
       {movements.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <h2 className="text-sm font-semibold text-fg-muted mb-2">Одит лог на движенията</h2>
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <h2 className="text-base font-semibold mb-2">Движения</h2>
           <ul className="divide-y divide-border/60">
             {movements.map((m) => (
-              <li key={m.id} className="flex items-center justify-between py-2.5 text-sm">
+              <li key={m.id} className="flex items-center justify-between py-3 text-base">
                 <div>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                      className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
                         m.reason === "invoice"
                           ? "bg-green-100 text-green-800"
                           : m.reason === "waste"
@@ -146,7 +145,7 @@ export default async function IngredientDetailPage({
                     >
                       {MOVEMENT_REASON_LABELS[m.reason] ?? m.reason}
                     </span>
-                    <span className="text-xs text-fg-muted">
+                    <span className="text-sm text-fg-muted">
                       {m.timestamp.toLocaleString("bg-BG", {
                         day: "numeric",
                         month: "short",
@@ -155,12 +154,9 @@ export default async function IngredientDetailPage({
                       })}
                     </span>
                   </div>
-                  {m.referenceId && (
-                    <p className="mt-0.5 text-xs text-fg-muted/80">Инфо: {m.referenceId}</p>
-                  )}
                 </div>
                 <span
-                  className={`tabular-nums font-bold text-sm ${
+                  className={`tabular-nums font-semibold text-base ${
                     m.quantityChange < 0 ? "text-brick" : "text-sage-dark"
                   }`}
                 >
@@ -186,8 +182,8 @@ export default async function IngredientDetailPage({
       />
 
       {/* Edit form */}
-      <details className="mt-4 rounded-2xl border border-border bg-card shadow-sm">
-        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Настройки и редактиране</summary>
+      <details className="rounded-2xl border border-border bg-card shadow-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-base font-semibold">Редактирай</summary>
         <ActionForm action={updateWithId} className="flex flex-col gap-4 px-4 pb-4 pt-2">
           <div>
             <Label>Наименование</Label>
@@ -239,6 +235,7 @@ export default async function IngredientDetailPage({
           />
         </div>
       </details>
+      </div>
     </PageTransition>
   );
 }

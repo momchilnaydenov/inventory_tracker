@@ -34,19 +34,17 @@ export function LoginForm() {
         title="Кликнете 3 пъти за бърз вход в демо акаунта"
       >
         <div className="flex items-center justify-between">
-          <p className="text-2xl font-semibold tracking-tight text-terracotta">🍽️ Инвентар</p>
+          <p className="text-2xl font-semibold tracking-tight text-terracotta">StockLine</p>
           {clickCount > 0 && clickCount < 3 && (
-            <span className="text-xs font-medium bg-terracotta/10 text-terracotta px-2 py-0.5 rounded-full animate-pulse">
+            <span className="text-sm font-medium bg-terracotta/10 text-terracotta px-2 py-0.5 rounded-full animate-pulse">
               {3 - clickCount} още {3 - clickCount === 1 ? "щракване" : "щраквания"}
             </span>
           )}
         </div>
-        <p className="mt-1 text-sm text-fg-muted">
-          Влезте в акаунта си <span className="text-xs opacity-75">(или кликнете 3 пъти тук)</span>
-        </p>
+        <p className="mt-1 text-base text-fg-muted">Влезте в акаунта си</p>
       </div>
 
-      <form action={formAction} className="mt-2 flex flex-col gap-4">
+      <form action={formAction} className="mt-2 flex flex-col gap-5">
         <div>
           <Label>Имейл</Label>
           <Input type="email" name="email" autoComplete="email" required />
@@ -56,7 +54,7 @@ export function LoginForm() {
           <Input type="password" name="password" autoComplete="current-password" required />
         </div>
         {(state.error || bypassError) && (
-          <p className="text-sm text-brick">{state.error ?? bypassError}</p>
+          <p className="text-base text-brick">{state.error ?? bypassError}</p>
         )}
         <PrimaryButton type="submit" disabled={pending || isBypassing} className="mt-2 w-full">
           {pending || isBypassing ? "Влизане…" : "Влез"}

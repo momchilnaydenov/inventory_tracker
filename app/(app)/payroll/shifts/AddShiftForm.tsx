@@ -7,8 +7,8 @@ import { addShift } from "../actions";
 export function AddShiftForm({ staff, defaultDate }: { staff: { id: string; name: string }[]; defaultDate: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-      <h3 className="mb-3 font-medium">Добави смяна</h3>
-      <ActionForm action={addShift} className="grid grid-cols-2 gap-3">
+      <h2 className="mb-4 text-base font-semibold">Добави смяна</h2>
+      <ActionForm action={addShift} className="grid grid-cols-2 gap-4">
         <div className="col-span-2">
           <Label>Служител</Label>
           <Select name="staffId" required defaultValue="">
@@ -31,7 +31,7 @@ export function AddShiftForm({ staff, defaultDate }: { staff: { id: string; name
         <div className="col-span-2">
           <Label>Почивка (минути)</Label>
           <Input type="number" name="breakMinutes" min="0" max="480" step="5" defaultValue={30} inputMode="numeric" />
-          <p className="mt-1 text-xs text-fg-muted">Ако крайният час е преди началния, смяната минава през полунощ.</p>
+          <p className="mt-1 text-sm text-fg-muted">Минава през полунощ, ако краят е преди началото.</p>
         </div>
         <PrimaryButton type="submit" className="col-span-2 w-full">Добави смяна</PrimaryButton>
       </ActionForm>

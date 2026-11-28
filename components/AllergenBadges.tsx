@@ -21,7 +21,7 @@ export function AllergenBadges({ allergens }: { allergens: string[] }) {
       {known.map((a) => (
         <span
           key={a}
-          className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900"
+          className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-900"
         >
           <span aria-hidden>⚠</span>
           {LABELS.get(a)}

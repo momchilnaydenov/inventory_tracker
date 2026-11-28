@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import { useState, useRef } from "react";
 import Papa from "papaparse";
 import { importIngredients, type ImportRow, type ImportResult } from "./actions";
@@ -76,9 +77,9 @@ export function ImportClient() {
   return (
     <div className="mt-5">
       <div className="rounded-2xl border-2 border-dashed border-border bg-card p-6 text-center">
-        <p className="text-3xl">📄</p>
+        <FileText className="mx-auto h-8 w-8 text-fg-muted" />
         <p className="mt-2 text-sm font-medium">Изберете CSV файл</p>
-        <p className="mt-1 text-xs text-fg-muted">
+        <p className="mt-1 text-sm text-fg-muted">
           Очаквани колони: {EXPECTED_HEADERS.join(", ")}
         </p>
         <input
@@ -105,7 +106,7 @@ export function ImportClient() {
 
       {rows && rows.length > 0 && !result && (
         <div className="mt-5">
-          <h2 className="text-sm font-semibold">Съпоставяне на колони</h2>
+          <h2 className="text-base font-semibold">Съпоставяне на колони</h2>
           <div className="mt-3 grid gap-3">
             {EXPECTED_HEADERS.map((expected) => (
               <div key={expected} className="flex items-center gap-3">
@@ -126,9 +127,9 @@ export function ImportClient() {
 
           {preview.length > 0 && (
             <div className="mt-5">
-              <h3 className="text-sm font-semibold text-fg-muted">Преглед (5 реда)</h3>
+              <h2 className="text-base font-semibold text-fg-muted">Преглед (5 реда)</h2>
               <div className="mt-2 overflow-x-auto rounded-xl border border-border bg-card">
-                <table className="w-full text-xs">
+                <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border text-left text-fg-muted">
                       {EXPECTED_HEADERS.map((h) => (
@@ -169,19 +170,19 @@ export function ImportClient() {
           <div className="mt-3 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-green-50 p-3">
               <p className="text-2xl font-bold text-green-700">{result.created}</p>
-              <p className="text-xs text-green-600">Създадени</p>
+              <p className="text-sm text-green-600">Създадени</p>
             </div>
             <div className="rounded-xl bg-amber-50 p-3">
               <p className="text-2xl font-bold text-amber-700">{result.updated}</p>
-              <p className="text-xs text-amber-600">Обновени</p>
+              <p className="text-sm text-amber-600">Обновени</p>
             </div>
             <div className="rounded-xl bg-gray-50 p-3">
               <p className="text-2xl font-bold text-gray-600">{result.skipped}</p>
-              <p className="text-xs text-gray-500">Пропуснати</p>
+              <p className="text-sm text-gray-500">Пропуснати</p>
             </div>
           </div>
           {result.errors.length > 0 && (
-            <ul className="mt-3 text-xs text-brick">
+            <ul className="mt-3 text-sm text-brick">
               {result.errors.map((e, i) => <li key={i}>{e}</li>)}
             </ul>
           )}

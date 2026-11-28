@@ -20,9 +20,9 @@ export const translations = {
     // Dashboard
     dash_title: "Начало",
     dash_subtitle: "Преглед на състоянието на инвентара днес",
-    dash_suppliers_today: "Доставчици днес",
-    dash_risk_ingredients: "Рискови съставки",
-    dash_overstock: "Свръхналичност",
+    dash_suppliers_today: "Поръчки",
+    dash_risk_ingredients: "В риск",
+    dash_overstock: "Излишък",
     dash_invoice_in: "Вход фактура",
     dash_log_waste: "Отчети брак",
     dash_recipes: "Рецепти",

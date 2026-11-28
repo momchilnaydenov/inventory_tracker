@@ -51,7 +51,7 @@ export function ScanUploader() {
         <span className="text-base font-medium">
           {file ? file.name : "Снимайте или изберете фактура"}
         </span>
-        <span className="text-xs text-fg-muted">Снимка (JPG, PNG) или PDF, до 15 МБ</span>
+        <span className="text-sm text-fg-muted">Снимка (JPG, PNG) или PDF, до 15 МБ</span>
       </button>
 
       {busy && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { PdfDownloadButton } from "@/components/PurchaseOrderPdf";
 import { Card, Input, Select, PrimaryButton, SecondaryButton } from "@/components/ui";
@@ -164,11 +165,8 @@ export function SmartOrderClient({
     <div className="flex flex-col gap-6">
       {groups.length === 0 ? (
         <Card className="py-12 text-center">
-          <p className="text-4xl">🎉</p>
+          <CheckCircle2 className="mx-auto h-10 w-10 text-sage" />
           <h2 className="mt-3 text-base font-semibold">{t("order_all_good")}</h2>
-          <p className="mt-1 text-xs text-fg-muted max-w-sm mx-auto">
-            {t("order_all_good_desc")}
-          </p>
         </Card>
       ) : (
         groups.map((group, idx) => {
@@ -209,21 +207,17 @@ export function SmartOrderClient({
           return (
             <Card key={supplierId} className="border-terracotta/20">
               <div className="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-border/80">
-                <div>
-                  <h3 className="text-lg font-bold text-fg">{supplierName}</h3>
-                  {group.distributor && (
-                    <div className="mt-0.5 flex flex-wrap gap-3 text-xs text-fg-muted">
-                      {group.distributor.contactName && <span>{t("order_contact")}: {group.distributor.contactName}</span>}
-                      {group.distributor.phone && <span>{t("order_tel")}: {group.distributor.phone}</span>}
-                      {group.distributor.email && <span>Email: {group.distributor.email}</span>}
-                    </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold text-fg">{supplierName}</h2>
+                  {group.distributor?.phone && (
+                    <p className="text-sm text-fg-muted">{group.distributor.phone}</p>
                   )}
                 </div>
                 <div className="text-right">
-                  <span className="text-xs text-fg-muted">{t("order_estimated")}:</span>
-                  <p className="text-lg font-bold text-terracotta tabular-nums">
+                  <p className="text-xl font-semibold text-terracotta tabular-nums">
                     {groupTotal > 0 ? `${groupTotal.toFixed(2)} ${locale === "bg" ? "лв" : "$"}` : "-"}
                   </p>
+                  <p className="text-sm text-fg-muted">{t("order_estimated")}</p>
                 </div>
               </div>
 
@@ -238,22 +232,22 @@ export function SmartOrderClient({
                   return (
                     <div
                       key={item.ingredientId}
-                      className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm transition-all ${
+                      className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-xl border px-3 py-3 transition-all ${
                         isHighlighted
                           ? "bg-terracotta/10 border-terracotta ring-1 ring-terracotta/50"
                           : "bg-card-alt border-border"
                       }`}
                     >
-                      <div className="flex items-center gap-2 flex-1 min-w-[180px]">
-                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${riskColor(risk)}`}>
-                          {localizeRisk(risk, locale)} · {formatDaysLeft(item.daysLeft)}
-                        </span>
-                        <div>
-                          <p className="font-medium text-fg">{ingredientName(item.name, locale)}</p>
-                          <p className="text-xs text-fg-muted">
-                            {t("dash_available")}: {item.currentQuantity} {unitLabel(item.unit, locale)} · Par: {item.parLevel} {unitLabel(item.unit, locale)}
-                          </p>
-                        </div>
+                      <div className="flex-1 min-w-[160px]">
+                        <p className="text-base font-medium text-fg">{ingredientName(item.name, locale)}</p>
+                        <p className="flex flex-wrap items-center gap-x-2 text-sm text-fg-muted">
+                          <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${riskColor(risk)}`}>
+                            {localizeRisk(risk, locale)} · {formatDaysLeft(item.daysLeft)}
+                          </span>
+                          {item.lastPrice > 0 && (
+                            <span className="tabular-nums">{lineTotal.toFixed(2)} {locale === "bg" ? "лв" : "$"}</span>
+                          )}
+                        </p>
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -263,16 +257,11 @@ export function SmartOrderClient({
                             step="0.1"
                             value={qty}
                             onChange={(e) => handleQtyChange(item.ingredientId, e.target.value)}
-                            className="w-20 py-1 px-2 text-sm text-center font-semibold"
+                            className="w-24 text-center font-semibold"
                           />
-                          <span className="text-xs text-fg-muted w-8">{unitLabel(item.unit, locale)}</span>
+                          <span className="text-sm text-fg-muted w-8">{unitLabel(item.unit, locale)}</span>
                         </div>
 
-                        {item.lastPrice > 0 && (
-                          <span className="text-xs font-semibold tabular-nums text-fg w-20 text-right">
-                            {lineTotal.toFixed(2)} {locale === "bg" ? "лв" : "$"}
-                          </span>
-                        )}
                       </div>
                     </div>
                   );
@@ -287,7 +276,7 @@ export function SmartOrderClient({
                     onChange={(e) =>
                       setSelectedIngredientToAdd((prev) => ({ ...prev, [supplierId]: e.target.value }))
                     }
-                    className="flex-1 text-xs py-1.5"
+                    className="flex-1"
                   >
                     <option value="">{t("order_add_item")}</option>
                     {addableIngredients.map((i) => (
@@ -300,7 +289,7 @@ export function SmartOrderClient({
                     type="button"
                     onClick={() => handleAddItemToGroup(supplierId, selectedIngredientToAdd[supplierId])}
                     disabled={!selectedIngredientToAdd[supplierId]}
-                    className="text-xs py-1.5 px-3 shrink-0"
+                    className="px-4 shrink-0"
                   >
                     + Добави
                   </PrimaryButton>
@@ -308,16 +297,16 @@ export function SmartOrderClient({
               )}
 
               {/* Action Toolbar */}
-              <div className="mt-5 pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-5 pt-4 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
                   <a href={mailtoUrl} target="_blank" rel="noopener noreferrer">
-                    <SecondaryButton type="button" className="text-xs py-1.5 px-3">
+                    <SecondaryButton type="button" className="px-4 text-base">
                       {t("order_email_btn")}
                     </SecondaryButton>
                   </a>
 
                   <a href={viberUrl} target="_blank" rel="noopener noreferrer">
-                    <SecondaryButton type="button" className="text-xs py-1.5 px-3">
+                    <SecondaryButton type="button" className="px-4 text-base">
                       {t("order_viber_btn")}
                     </SecondaryButton>
                   </a>
@@ -325,7 +314,7 @@ export function SmartOrderClient({
                   <SecondaryButton
                     type="button"
                     onClick={() => handleCopy(group, supplierId)}
-                    className="text-xs py-1.5 px-3"
+                    className="px-4 text-base"
                   >
                     {copiedSupplierId === supplierId ? t("order_copied") : t("order_copy_btn")}
                   </SecondaryButton>

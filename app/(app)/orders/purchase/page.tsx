@@ -140,14 +140,7 @@ export default async function SmartOrderPage({
 
   return (
     <PageTransition>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">Умнo Закупуване</h1>
-          <p className="text-xs text-fg-muted">
-            Генериране на поръчки към доставчици за съставки и наличности
-          </p>
-        </div>
-      </div>
+      <h1 className="mb-6 text-xl font-semibold">Умна поръчка</h1>
 
       <SmartOrderClient
         groups={groups}

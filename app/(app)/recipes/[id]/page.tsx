@@ -34,17 +34,16 @@ export default async function RecipeDetailPage({ params }: { params: Promise<{ i
 
   return (
     <PageTransition>
-      <div className="mb-4 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-xl font-semibold">{recipe.name}</h1>
-          <p className="text-xs text-fg-muted">Редактиране на съставките и цената</p>
           <div className="mt-1.5">
             <AllergenBadges allergens={recipe.allergens} />
           </div>
         </div>
         <form action={deleteAction}>
-          <DangerButton type="submit" className="text-xs py-1.5 px-3">
-            Изтрий рецептата
+          <DangerButton type="submit" className="px-4 text-sm">
+            Изтрий
           </DangerButton>
         </form>
       </div>

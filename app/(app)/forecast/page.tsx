@@ -114,14 +114,12 @@ export default async function ForecastPage() {
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Прогноза на продажбите</h1>
-        <p className="text-xs text-fg-muted">
-          Следващите 14 дни според историята на продажбите и събитията в града
-        </p>
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold">Прогноза</h1>
+        <p className="text-sm text-fg-muted">Следващите 14 дни</p>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-6">
         <RunHeader
           city={user?.city?.trim() || "София"}
           lastRun={lastRun}
@@ -131,48 +129,48 @@ export default async function ForecastPage() {
         {orderCount === 0 ? (
           <EmptyState
             title="Няма история на продажбите"
-            description="За да изчислим прогноза, въведете или импортирайте продажби (Продажби). След това пуснете агента отново."
+            description="Въведете продажби, за да изчислим прогноза."
             actionLabel="Към продажбите"
             actionHref="/orders"
           />
         ) : chartData.length === 0 ? (
           <EmptyState
             title="Още няма прогноза"
-            description="Натиснете „Пусни агента“, за да изчислим прогноза за следващите 14 дни."
+            description="Натиснете „Пусни агента“."
           />
         ) : (
           <>
             {run?.summary && (
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                <h2 className="mb-1 text-sm font-semibold">Обобщение</h2>
-                <p className="text-sm">{run.summary}</p>
+                <h2 className="mb-2 text-base font-semibold">Обобщение</h2>
+                <p className="text-base">{run.summary}</p>
               </section>
             )}
             <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-              <h2 className="mb-2 text-sm font-semibold">Прогноза за оборота (€ / ден)</h2>
+              <h2 className="mb-2 text-base font-semibold">Прогноза за оборота (€ / ден)</h2>
               <RevenueChart data={chartData} />
             </section>
           </>
         )}
 
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold">Събития</h2>
+          <h2 className="mb-3 text-base font-semibold">Събития</h2>
           <EventList events={eventRows} />
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold">Добави събитие</h2>
+          <h2 className="mb-3 text-base font-semibold">Добави събитие</h2>
           <AddEventForm minDate={from} />
         </section>
 
         {topByDay.some((d) => d.rows.length > 0) && (
           <section>
-            <h2 className="mb-2 text-sm font-semibold">Топ ястия по дни (следващите 7 дни)</h2>
+            <h2 className="mb-2 text-base font-semibold">Топ ястия за 7 дни</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {topByDay.map((d) => (
                 <div key={d.date} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                  <p className="text-sm font-semibold">{formatDayBg(d.date)}</p>
-                  <ul className="mt-2 space-y-1 text-sm">
+                  <p className="text-base font-semibold">{formatDayBg(d.date)}</p>
+                  <ul className="mt-2 space-y-1 text-base">
                     {d.rows.map((r) => (
                       <li key={r.id} className="flex justify-between gap-2">
                         <span className="truncate">{recipeName.get(r.recipeId!) ?? "—"}</span>
@@ -188,11 +186,11 @@ export default async function ForecastPage() {
 
         {run && (
           <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-            <h2 className="mb-2 text-sm font-semibold">Съставки с увеличена поръчка заради прогнозата</h2>
+            <h2 className="mb-2 text-base font-semibold">Съставки с по-голяма поръчка</h2>
             {boosted.length === 0 ? (
-              <p className="text-sm text-fg-muted">Прогнозата не променя препоръчаните количества.</p>
+              <p className="text-sm text-fg-muted">Няма промени.</p>
             ) : (
-              <ul className="divide-y divide-border text-sm">
+              <ul className="divide-y divide-border text-base">
                 {boosted.map((b) => (
                   <li key={b.id} className="flex min-h-11 items-center justify-between gap-2 py-2">
                     <span>{b.name}</span>

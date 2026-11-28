@@ -190,7 +190,7 @@ export function ReviewForm({
       </Card>
 
       {rawText && (
-        <details className="text-xs text-fg-muted">
+        <details className="text-sm text-fg-muted">
           <summary className="min-h-11 cursor-pointer py-2">Разпознат текст</summary>
           <pre className="whitespace-pre-wrap">{rawText}</pre>
         </details>

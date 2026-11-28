@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Camera, Plus, Receipt } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth";
@@ -24,85 +25,75 @@ export default async function InvoicesPage() {
 
   return (
     <PageTransition>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">Фактури & Доставки</h1>
-          <p className="text-xs text-fg-muted">История на приети доставки и фактури от доставчици</p>
-        </div>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Link
-            href="/invoices/scan"
-            className="inline-flex min-h-11 items-center rounded-full border border-terracotta px-4 py-2 text-sm font-medium text-terracotta hover:bg-terracotta/10 transition-all"
-          >
-            📷 Сканирай фактура
-          </Link>
-          <Link
-            href="/invoices/new"
-            className="inline-flex min-h-11 items-center rounded-full bg-terracotta px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
-          >
-            + Вход на фактура
-          </Link>
-        </div>
+      <div className="space-y-6">
+      <h1 className="text-xl font-semibold">Фактури</h1>
+      <div className="grid grid-cols-2 gap-3">
+        <Link
+          href="/invoices/scan"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-terracotta px-4 py-2 text-base font-medium text-terracotta hover:bg-terracotta/10 transition-all"
+        >
+          <Camera className="h-5 w-5" /> Сканирай
+        </Link>
+        <Link
+          href="/invoices/new"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-terracotta px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
+        >
+          <Plus className="h-5 w-5" /> Нова
+        </Link>
       </div>
 
       {invoices.length === 0 ? (
-        <Card className="mt-6 py-12 text-center">
-          <p className="text-4xl">🧾</p>
-          <h2 className="mt-3 text-base font-semibold">Няма въведени фактури</h2>
-          <p className="mt-1 text-xs text-fg-muted max-w-sm mx-auto">
-            Въведете получените фактури от доставчиците, за да заприходите наличности и да актуализирате цените на продуктите.
-          </p>
+        <Card className="py-12 text-center">
+          <Receipt className="mx-auto h-10 w-10 text-fg-muted" />
+          <h2 className="mt-3 text-base font-semibold">Няма фактури</h2>
           <Link
             href="/invoices/new"
-            className="mt-5 inline-block rounded-full bg-terracotta px-5 py-2.5 text-sm font-medium text-white shadow"
+            className="mt-5 inline-flex min-h-11 items-center rounded-full bg-terracotta px-5 py-2.5 text-base font-medium text-white shadow-sm"
           >
-            Въведете първа фактура
+            Въведи първата
           </Link>
         </Card>
       ) : (
-        <div className="mt-6 flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {invoices.map((invoice) => (
             <Card key={invoice.id}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-base text-fg">{invoice.distributor.name}</span>
-                    <span className="rounded-md bg-card-alt border border-border px-2 py-0.5 text-xs text-fg-muted">
-                      № {invoice.invoiceNumber}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-fg-muted">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-base font-medium text-fg">{invoice.distributor.name}</p>
+                  <p className="text-sm text-fg-muted">
                     {invoice.date.toLocaleDateString("bg-BG", {
                       day: "numeric",
-                      month: "long",
+                      month: "short",
                       year: "numeric",
-                    })}
+                    })}{" "}
+                    · № {invoice.invoiceNumber}
                   </p>
                 </div>
-                <span className="text-base font-bold text-terracotta tabular-nums">
+                <span className="shrink-0 text-base font-semibold text-terracotta tabular-nums">
                   {invoice.totalAmount.toFixed(2)} лв
                 </span>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-border/60">
-                <p className="text-xs font-semibold text-fg-muted mb-1.5">
-                  Доставени продукти ({invoice.lineItems.length}):
-                </p>
-                <div className="flex flex-wrap gap-1.5">
+              <details className="mt-3 border-t border-border/60 pt-1">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-fg-muted">
+                  {invoice.lineItems.length} продукта
+                </summary>
+                <div className="flex flex-wrap gap-2 pb-1">
                   {invoice.lineItems.map((item) => (
                     <span
                       key={item.id}
-                      className="inline-flex items-center rounded-lg bg-card-alt border border-border px-2 py-1 text-xs text-fg"
+                      className="inline-flex items-center rounded-lg bg-card-alt border border-border px-2 py-1 text-sm text-fg"
                     >
                       {item.ingredient.name} — {item.quantity} {item.ingredient.unit} × {item.unitPrice.toFixed(2)} лв
                     </span>
                   ))}
                 </div>
-              </div>
+              </details>
             </Card>
           ))}
         </div>
       )}
+      </div>
     </PageTransition>
   );
 }

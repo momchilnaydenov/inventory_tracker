@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/context";
 import { Card, Input } from "@/components/ui";
 import {
@@ -41,21 +42,21 @@ export function IngredientsClient({ ingredients }: { ingredients: IngredientItem
   const categories = Array.from(new Set(ingredients.map((i) => i.category)));
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold">{t("nav_ingredients")}</h1>
-          <p className="text-xs text-fg-muted">{ingredients.length} съставки</p>
+          <p className="text-sm text-fg-muted">{ingredients.length} съставки</p>
         </div>
         <Link
           href="/ingredients/new"
-          className="inline-flex min-h-11 items-center rounded-full bg-terracotta px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-terracotta px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"
         >
-          + Добави съставка
+          <Plus className="h-5 w-5" /> Добави
         </Link>
       </div>
 
-      <div className="mt-4 flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-3">
         <Input
           type="text"
           placeholder="Търсене..."
@@ -66,11 +67,11 @@ export function IngredientsClient({ ingredients }: { ingredients: IngredientItem
       </div>
 
       {/* Category Pills */}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setSelectedCat("all")}
-          className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+          className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-all ${
             selectedCat === "all"
               ? "bg-terracotta text-white"
               : "bg-card border border-border text-fg-muted hover:text-fg"
@@ -83,7 +84,7 @@ export function IngredientsClient({ ingredients }: { ingredients: IngredientItem
             key={cat}
             type="button"
             onClick={() => setSelectedCat(cat)}
-            className={`min-h-11 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+            className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-all ${
               selectedCat === cat
                 ? "bg-terracotta text-white"
                 : "bg-card border border-border text-fg-muted hover:text-fg"
@@ -96,27 +97,27 @@ export function IngredientsClient({ ingredients }: { ingredients: IngredientItem
 
       {/* Ingredient Grid / List */}
       {filtered.length === 0 ? (
-        <Card className="mt-6 py-8 text-center text-sm text-fg-muted">
+        <Card className="py-8 text-center text-base text-fg-muted">
           Няма съставки, отговарящи на филтъра.
         </Card>
       ) : (
-        <ul className="mt-4 flex flex-col gap-2">
+        <ul className="flex flex-col gap-3">
           {filtered.map((ing) => {
             const risk = ing.risk;
             return (
               <li key={ing.id}>
                 <Link
                   href={`/ingredients/${ing.id}`}
-                  className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 shadow-sm hover:bg-card-alt/80 transition-all"
+                  className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm hover:bg-card-alt/80 transition-all"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium">{ingredientName(ing.name, locale)}</p>
-                    <p className="text-xs text-fg-muted mt-0.5">
+                    <p className="truncate text-base font-medium">{ingredientName(ing.name, locale)}</p>
+                    <p className="text-sm text-fg-muted">
                       {categoryLabel(ing.category, locale)} · {formatIngredientQty(ing.currentQuantity, ing.unit, locale)}
                     </p>
                   </div>
 
-                  <span className={`ml-3 shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${riskColor(risk)}`}>
+                  <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${riskColor(risk)}`}>
                     {localizeRisk(risk, locale)} · {formatDaysLeft(ing.daysLeft)}
                   </span>
                 </Link>

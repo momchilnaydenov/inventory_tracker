@@ -53,7 +53,7 @@ export default async function NewIngredientPage() {
         <div>
           <Label>Минимален запас (пар)</Label>
           <Input type="number" name="parLevel" defaultValue="0" min="0" step="0.1" />
-          <p className="mt-1 text-xs text-fg-muted">Под тази стойност съставката е критична</p>
+          <p className="mt-1 text-sm text-fg-muted">Под това е критично</p>
         </div>
 
         <div>

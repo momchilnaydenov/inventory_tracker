@@ -18,10 +18,7 @@ export default async function NewRecipePage() {
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Нова рецепта</h1>
-        <p className="text-xs text-fg-muted">Въведете ястие и нужните продукти за една порция</p>
-      </div>
+      <h1 className="mb-6 text-xl font-semibold">Нова рецепта</h1>
 
       <Card>
         <RecipeForm action={createRecipeAction} ingredients={ingredients} />

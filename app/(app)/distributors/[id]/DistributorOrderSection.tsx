@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
 import { QuickOrderModal } from "@/components/QuickOrderModal";
 import { PrimaryButton } from "@/components/ui";
 import { unitLabel } from "@/lib/labels";
@@ -41,53 +42,40 @@ export function DistributorOrderSection({
   const [selectedItem, setSelectedItem] = useState<SuppliedItem | null>(null);
 
   return (
-    <div className="mt-4">
+    <div className="mt-6">
       {/* Header action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-terracotta/30 bg-terracotta/5 p-4">
-        <div>
-          <p className="font-semibold text-fg">Поръчки към {distributor.name}</p>
-          <p className="text-xs text-fg-muted">
-            Генериране на поръчка за доставка по имейл, Viber, PDF или копиране
-          </p>
-        </div>
-        <Link href={`/orders/purchase?distributorId=${distributor.id}`}>
-          <PrimaryButton type="button" className="text-xs py-2 px-4 shadow-sm">
-            🛒 Отвори в Умно Закупуване
-          </PrimaryButton>
-        </Link>
-      </div>
+      <Link href={`/orders/purchase?distributorId=${distributor.id}`} className="block">
+        <PrimaryButton type="button" className="w-full gap-2">
+          <ShoppingCart className="h-5 w-5" /> Поръчай от доставчика
+        </PrimaryButton>
+      </Link>
 
       {/* Supplied Ingredients List */}
       {suppliedItems.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-fg">Доставяни съставки ({suppliedItems.length})</h2>
+            <h2 className="text-base font-semibold text-fg">Съставки ({suppliedItems.length})</h2>
           </div>
           <ul className="divide-y divide-border/60">
             {suppliedItems.map((di) => (
-              <li key={di.ingredientId} className="flex items-center justify-between py-2.5 text-sm">
+              <li key={di.ingredientId} className="flex items-center justify-between gap-3 py-3 text-base">
                 <div>
                   <Link href={`/ingredients/${di.ingredientId}`} className="font-medium hover:text-terracotta text-fg">
                     {di.ingredient.name}
                   </Link>
-                  <p className="text-xs text-fg-muted">
-                    Налично: {di.ingredient.currentQuantity} {unitLabel(di.ingredient.unit, locale)} · Par: {di.ingredient.parLevel} {unitLabel(di.ingredient.unit, locale)}
+                  <p className="text-sm text-fg-muted">
+                    {di.ingredient.currentQuantity} {unitLabel(di.ingredient.unit, locale)}
+                    {di.lastPrice != null && ` · ${di.lastPrice.toFixed(2)} ${locale === "bg" ? "лв" : "$"}`}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {di.lastPrice != null && (
-                    <span className="text-xs font-semibold tabular-nums text-fg-muted">
-                      {di.lastPrice.toFixed(2)} {locale === "bg" ? "лв" : "$"}/{unitLabel(di.ingredient.unit, locale)}
-                    </span>
-                  )}
-
                   <PrimaryButton
                     type="button"
                     onClick={() => setSelectedItem(di)}
-                    className="text-xs py-1.5 px-3 bg-terracotta text-white hover:bg-terracotta-dark"
+                    className="gap-2 px-4 text-base bg-terracotta text-white hover:bg-terracotta-dark"
                   >
-                    🛒 Поръчай
+                    <ShoppingCart className="h-4 w-4" /> Поръчай
                   </PrimaryButton>
                 </div>
               </li>

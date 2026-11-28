@@ -19,20 +19,20 @@ export default async function SettingsPage() {
 
   return (
     <PageTransition>
+      <div className="space-y-4">
       <h1 className="text-xl font-semibold">Настройки</h1>
 
       {/* Language Preference */}
-      <div className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm flex items-center justify-between">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold">Език на приложението / Language</h2>
-          <p className="text-xs text-fg-muted mt-0.5">Изберете предпочитан език / Select interface language</p>
-        </div>
+          <h2 className="text-base font-semibold">Език / Language</h2>
+                  </div>
         <LanguageSwitcher />
       </div>
 
       {/* Business */}
-      <form action={updateBusinessSettings} className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm flex flex-col gap-4">
-        <h2 className="text-sm font-semibold">Обект</h2>
+      <form action={updateBusinessSettings} className="rounded-2xl border border-border bg-card p-4 shadow-sm flex flex-col gap-4">
+        <h2 className="text-base font-semibold">Обект</h2>
         <div>
           <Label>Название</Label>
           <Input type="text" name="businessName" defaultValue={user.businessName} required />
@@ -45,28 +45,29 @@ export default async function SettingsPage() {
       </form>
 
       {/* Account */}
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="text-sm font-semibold">Акаунт</h2>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="text-base font-semibold">Акаунт</h2>
         <div className="mt-3">
           <Label>Имейл</Label>
-          <p className="mt-1 rounded-xl border border-border bg-card-alt px-3.5 py-2.5 text-sm text-fg-muted">
+          <p className="mt-1 rounded-xl border border-border bg-card-alt px-4 py-2.5 text-base text-fg-muted">
             {user.email}
           </p>
         </div>
       </div>
 
       {/* Change password */}
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="text-sm font-semibold">Смяна на парола</h2>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="text-base font-semibold">Смяна на парола</h2>
         <PasswordForm />
       </div>
 
       {/* Sign out */}
-      <div className="mt-4 pb-4">
+      <div className="pb-4">
         <form action={signOutAction}>
           <DangerButton type="submit" className="w-full">Изход</DangerButton>
         </form>
       </div>
+    </div>
     </PageTransition>
   );
 }

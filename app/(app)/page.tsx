@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Package } from "lucide-react";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth";
@@ -29,16 +30,14 @@ export default async function DashboardPage() {
       <PageTransition>
         {checklist}
         <div className="py-8 text-center">
-          <p className="text-4xl">📦</p>
-          <h1 className="mt-4 text-xl font-semibold">Welcome / Добре дошли!</h1>
-          <p className="mt-2 text-sm text-fg-muted">
-            Add your first ingredients to get started. / Добавете първите си съставки.
-          </p>
+          <Package className="mx-auto h-10 w-10 text-terracotta" />
+          <h1 className="mt-4 text-xl font-semibold">Добре дошли!</h1>
+          <p className="mt-2 text-base text-fg-muted">Добавете първите си съставки.</p>
           <Link
             href="/ingredients/new"
-            className="mt-6 inline-block rounded-full bg-terracotta px-6 py-3 text-sm font-medium text-white shadow"
+            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-terracotta px-6 py-3 text-base font-medium text-white shadow-sm"
           >
-            + Add Ingredient
+            + Добави съставка
           </Link>
         </div>
       </PageTransition>
@@ -92,9 +91,9 @@ export default async function DashboardPage() {
       />
       {profit.revenue > 0 && (
         <section className="mt-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold">Печалба · последните 7 дни</h2>
-            <Link href="/profit?period=7d" className="text-sm font-medium text-terracotta hover:underline">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold">Печалба · 7 дни</h2>
+            <Link href="/profit?period=7d" className="inline-flex min-h-11 items-center text-sm font-medium text-terracotta hover:underline">
               Детайли →
             </Link>
           </div>

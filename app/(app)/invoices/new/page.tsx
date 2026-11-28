@@ -24,10 +24,7 @@ export default async function NewInvoicePage() {
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Нова фактура / Стокова разписка</h1>
-        <p className="text-xs text-fg-muted">Заприхождаване на доставени стоки и актуализация на цените</p>
-      </div>
+      <h1 className="mb-6 text-xl font-semibold">Нова фактура</h1>
 
       <Card>
         <InvoiceForm distributors={distributors} ingredients={ingredients} />

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth";
 import { riskColor, riskLabel, formatDaysLeft } from "@/lib/stock";
@@ -47,27 +48,28 @@ export default async function StockPage({
 
   return (
     <PageTransition>
-      <div className="flex items-center justify-between">
+      <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-semibold">Наличности</h1>
         <Link
           href="/stock/waste"
-          className="rounded-full border border-brick/40 bg-brick/10 px-3.5 py-1.5 text-xs font-semibold text-brick hover:bg-brick hover:text-white transition-all"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brick/40 bg-brick/10 px-4 text-base font-medium text-brick hover:bg-brick hover:text-white transition-all"
         >
-          🗑️ Отчети брак
+          <Trash2 className="h-5 w-5" /> Брак
         </Link>
       </div>
 
       {saved && (
-        <div className="mt-3 rounded-xl border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
-          Наличностите са записани успешно!
+        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-base text-green-700">
+          Наличностите са записани.
         </div>
       )}
 
       {/* Tabs */}
-      <div className="mt-4 flex gap-2">
+      <div className="flex gap-2">
         <Link
           href="/stock"
-          className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
+          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-base font-medium ${
             !riskOnly ? "border-terracotta bg-terracotta text-white" : "border-border bg-card text-fg-muted"
           }`}
         >
@@ -75,7 +77,7 @@ export default async function StockPage({
         </Link>
         <Link
           href="/stock?tab=risk"
-          className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
+          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-base font-medium ${
             riskOnly ? "border-terracotta bg-terracotta text-white" : "border-border bg-card text-fg-muted"
           }`}
         >
@@ -84,33 +86,29 @@ export default async function StockPage({
       </div>
 
       {displayed.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-border bg-card px-5 py-10 text-center text-sm text-fg-muted">
+        <div className="rounded-2xl border border-border bg-card px-5 py-10 text-center text-base text-fg-muted">
           {riskOnly ? "Няма рискови съставки. Всичко е наред!" : "Все още няма съставки."}
         </div>
       ) : (
         <StockCountForm action={submitStockCounts}>
           {[...byCategory.entries()].map(([cat, items]) => (
-            <div key={cat} className="mt-5">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-fg-muted">
+            <div key={cat} className="mt-6 first:mt-0">
+              <h2 className="mb-3 text-base font-semibold">
                 {categoryLabel(cat)}
               </h2>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-3">
                 {items.map(({ ing, risk, daysLeft, lastCountedAt }) => (
                   <li
                     key={ing.id}
                     className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate font-medium">{ing.name}</span>
-                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${riskColor(risk)}`}>
+                      <p className="truncate text-base font-medium">{ing.name}</p>
+                      <p className="flex flex-wrap items-center gap-x-2 text-sm text-fg-muted">
+                        <span>{formatIngredientQty(ing.currentQuantity, ing.unit)}</span>
+                        <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${riskColor(risk)}`}>
                           {riskLabel(risk)} · {formatDaysLeft(daysLeft)}
                         </span>
-                      </div>
-                      <p className="mt-0.5 text-xs text-fg-muted">
-                        Последно: {formatIngredientQty(ing.currentQuantity, ing.unit)}
-                        {lastCountedAt &&
-                          ` · ${lastCountedAt.toLocaleDateString("bg-BG", { day: "numeric", month: "short" })}`}
                       </p>
 
                     </div>
@@ -135,13 +133,14 @@ export default async function StockPage({
           <div className="mt-6 pb-4">
             <button
               type="submit"
-              className="w-full rounded-full bg-terracotta py-3.5 text-base font-semibold text-white shadow active:bg-terracotta-dark"
+              className="min-h-12 w-full rounded-full bg-terracotta py-3.5 text-base font-semibold text-white shadow active:bg-terracotta-dark"
             >
               Запази наличностите
             </button>
           </div>
         </StockCountForm>
       )}
+      </div>
     </PageTransition>
   );
 }

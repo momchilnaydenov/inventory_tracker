@@ -8,7 +8,7 @@ export function RegisterForm() {
   const [state, formAction, pending] = useActionState(registerAction, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form action={formAction} className="flex flex-col gap-5">
       <div>
         <Label>Име на ресторанта</Label>
         <Input type="text" name="restaurantName" autoComplete="organization" required />
@@ -21,7 +21,7 @@ export function RegisterForm() {
         <Label>Парола</Label>
         <Input type="password" name="password" autoComplete="new-password" required minLength={6} />
       </div>
-      {state.error && <p className="text-sm text-brick">{state.error}</p>}
+      {state.error && <p className="text-base text-brick">{state.error}</p>}
       <PrimaryButton type="submit" disabled={pending} className="mt-2 w-full">
         {pending ? "Регистрация…" : "Създай акаунт"}
       </PrimaryButton>

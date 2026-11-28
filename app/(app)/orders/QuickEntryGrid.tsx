@@ -26,15 +26,15 @@ export function QuickEntryGrid({ recipes }: { recipes: Recipe[] }) {
           onClick={() => bump(recipe.id)}
           whileTap={{ scale: 0.96 }}
           disabled={isPending}
-          className="relative flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-terracotta/40 disabled:opacity-70"
+          className="relative flex flex-col items-start rounded-2xl border border-border bg-card min-h-20 p-4 text-left shadow-sm transition-colors hover:border-terracotta/40 disabled:opacity-70"
         >
-          <p className="text-sm font-medium">{recipe.name}</p>
-          <p className="mt-1 text-xs text-fg-muted">{recipe.sellingPrice.toFixed(2)} лв</p>
+          <p className="text-base font-medium">{recipe.name}</p>
+          <p className="mt-1 text-sm text-fg-muted">{recipe.sellingPrice.toFixed(2)} лв</p>
           {counts[recipe.id] ? (
             <motion.span
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="absolute -right-2 -top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-terracotta px-1.5 text-xs font-semibold text-white shadow-sm"
+              className="absolute -right-2 -top-2 flex h-7 min-w-7 items-center justify-center rounded-full bg-terracotta px-1.5 text-sm font-semibold text-white shadow-sm"
             >
               {counts[recipe.id]}
             </motion.span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -122,7 +123,7 @@ export function RecipeForm({
           <button
             type="button"
             onClick={addRow}
-            className="text-xs font-semibold text-terracotta hover:text-terracotta-dark"
+            className="text-sm font-semibold text-terracotta hover:text-terracotta-dark"
           >
             {t("recipe_add_ing")}
           </button>
@@ -170,20 +171,20 @@ export function RecipeForm({
                     }
                     className="w-24 sm:w-28"
                   />
-                  <span className="w-10 text-xs text-fg-muted shrink-0">{ing ? unitLabel(ing.unit, locale) : ""}</span>
+                  <span className="w-10 text-sm text-fg-muted shrink-0">{ing ? unitLabel(ing.unit, locale) : ""}</span>
                   <button
                     type="button"
                     onClick={() => removeRow(row.key)}
-                    className="text-xs font-medium text-brick hover:text-brick-dark px-1 py-1 shrink-0"
+                    className="text-sm font-medium text-brick hover:text-brick-dark px-1 py-1 shrink-0"
                   >
-                    ✕
+                    <X className="h-5 w-5" />
                   </button>
                 </motion.div>
               );
             })}
           </AnimatePresence>
           {ingredients.length === 0 && (
-            <p className="text-xs text-fg-muted">
+            <p className="text-sm text-fg-muted">
               {t("recipe_no_ingredients")}
             </p>
           )}

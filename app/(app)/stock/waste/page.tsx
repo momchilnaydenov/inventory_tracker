@@ -19,13 +19,10 @@ export default async function WastePage() {
 
   return (
     <PageTransition>
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Отчитане на Брак (Физзагуби)</h1>
-        <p className="text-xs text-fg-muted">Бързо отписване на развалени или повредени продукти</p>
-      </div>
+      <h1 className="mb-6 text-xl font-semibold">Отчитане на брак</h1>
 
       <Card>
-        <form action={logWasteAction} className="flex flex-col gap-4">
+        <form action={logWasteAction} className="flex flex-col gap-5">
           <div>
             <Label>Изберете съставка *</Label>
             <Select name="ingredientId" required defaultValue={ingredients[0]?.id ?? ""}>
@@ -49,10 +46,10 @@ export default async function WastePage() {
           </div>
 
           <div>
-            <Label>Причина / Бележки</Label>
+            <Label>Причина</Label>
             <Textarea
               name="notes"
-              placeholder="напр. Изтекъл срок на годност, развалено при съхранение"
+              placeholder="напр. изтекъл срок"
               rows={3}
             />
           </div>

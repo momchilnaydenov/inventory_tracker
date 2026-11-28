@@ -52,8 +52,8 @@ export default async function DistributorDetailPage({
         businessName={user?.businessName ?? "Нашият Ресторант"}
       />
 
-      <ActionForm action={updateWithId} className="mt-4 flex flex-col gap-5 rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="text-sm font-semibold">Редактирай</h2>
+      <ActionForm action={updateWithId} className="mt-6 flex flex-col gap-5 rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="text-base font-semibold">Редактирай</h2>
         <div>
           <Label>Наименование *</Label>
           <Input type="text" name="name" defaultValue={distributor.name} required />
@@ -102,7 +102,7 @@ export default async function DistributorDetailPage({
         <PrimaryButton type="submit" className="w-full">Запази</PrimaryButton>
       </ActionForm>
 
-      <div className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
+      <div className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-sm">
         <ConfirmDeleteForm
           action={deleteWithId}
           confirmText="Сигурни ли сте, че искате да изтриете този доставчик?"
