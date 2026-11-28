@@ -11,7 +11,8 @@ const lanAddresses = Object.values(os.networkInterfaces())
   .map((a) => a!.address);
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: lanAddresses,
+  // + Cloudflare quick tunnels, for phones that can't reach the LAN address.
+  allowedDevOrigins: [...lanAddresses, "*.trycloudflare.com"],
   serverExternalPackages: ["tesseract.js", "pdf-parse", "jimp", "@napi-rs/canvas"],
   turbopack: {
     // Absolute path of this project folder (where next.config.ts lives).

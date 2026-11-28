@@ -30,14 +30,3 @@ export async function loginAction(
   await createSession(user.id);
   redirect("/");
 }
-
-export async function quickBypassLoginAction(): Promise<LoginState> {
-  const user = await db.user.findFirst();
-  if (!user) {
-    return { error: "Няма намерен потребител в базата данни." };
-  }
-
-  await createSession(user.id);
-  redirect("/");
-}
-

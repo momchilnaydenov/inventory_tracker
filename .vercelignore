@@ -1,0 +1,11 @@
+# Never upload local-only or secret files with `vercel deploy`.
+.env*
+.local-db
+.tools
+.cache
+.next
+node_modules
+app/generated
+expo-app
+.handoff
+scripts/db-start.sh

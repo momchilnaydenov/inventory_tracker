@@ -16,8 +16,12 @@ import Constants from "expo-constants";
 // In Expo Go, hostUri is the Mac's LAN address the phone used to load this
 // bundle (e.g. "192.168.5.191:8081"). The Next.js dev server runs on the same
 // machine on port 3000, so reuse that host. Can still be changed via ⚙ Server.
+// EXPO_PUBLIC_WEB_URL (e.g. a https://….trycloudflare.com tunnel) wins, for
+// networks where the phone cannot reach the Mac directly.
 const lanHost = Constants.expoConfig?.hostUri?.split(":")[0];
-const DEFAULT_URL = lanHost ? `http://${lanHost}:3000` : "http://localhost:3000";
+const DEFAULT_URL =
+  process.env.EXPO_PUBLIC_WEB_URL ??
+  (lanHost ? `http://${lanHost}:3000` : "http://localhost:3000");
 
 export default function App() {
   return (

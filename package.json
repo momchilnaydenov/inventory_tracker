@@ -10,7 +10,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "mobile": "cd expo-app && npx expo start",
     "db:seed-demo": "tsx prisma/seed-demo.ts",
-    "db:start": "sh scripts/db-start.sh"
+    "db:start": "sh scripts/db-start.sh",
+    "postinstall": "prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

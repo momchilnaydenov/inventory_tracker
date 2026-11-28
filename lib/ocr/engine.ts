@@ -1,5 +1,6 @@
 // Server-only local OCR engine (ported from invoflow_desktop_app/server/index.js).
 // Do not import from client components. No cloud/AI services: pdf-parse + jimp + tesseract.js.
+import os from "os";
 import path from "path";
 import fs from "fs";
 import { createHash } from "crypto";
@@ -10,7 +11,10 @@ import { parseInvoiceText, type OcrInvoiceResult } from "./parser";
 
 export type { OcrInvoiceResult, OcrLineItem } from "./parser";
 
-const CACHE_ROOT = path.join(process.cwd(), ".cache");
+// On Vercel the project folder is read-only; only the temp dir is writable.
+const CACHE_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), "stockline-cache")
+  : path.join(process.cwd(), ".cache");
 const OCR_CACHE_DIR = path.join(CACHE_ROOT, "ocr");
 const TESSDATA_DIR = path.join(CACHE_ROOT, "tessdata");
 
