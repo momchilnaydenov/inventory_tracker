@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { canOpenPath, canUseArea, homeFor } from "@/lib/permissions";
@@ -12,6 +12,7 @@ import { RoleProvider } from "@/components/nav/RoleContext";
 import { kindsForRole } from "@/lib/alerts/sync";
 import AssistantPanel from "@/components/assistant/AssistantPanel";
 import { PlatformIntro } from "@/components/intro/PlatformIntro";
+import { INTRO_SEEN_COOKIE } from "@/components/intro/events";
 import { DEMO_EMAIL } from "@/lib/demo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   // proxy.ts passes the path; a role that may not open it goes to its home.
   const pathname = (await headers()).get("x-pathname") ?? "/";
+  const introSeen = (await cookies()).has(INTRO_SEEN_COOKIE);
   if (!canOpenPath(role, pathname)) redirect(homeFor(role));
 
   const [restaurant, alertCount] = await Promise.all([
@@ -53,7 +55,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <BottomNav />
         <QuickActions />
         {canUseArea(role, "assistant") && <AssistantPanel />}
-        <PlatformIntro isDemo={isDemo} />
+        <PlatformIntro isDemo={isDemo} initialOpen={!introSeen} />
       </div>
     </RoleProvider>
   );

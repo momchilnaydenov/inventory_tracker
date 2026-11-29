@@ -27,7 +27,8 @@ export type ProfitSummary = {
 };
 
 export function parsePeriod(v: string | undefined | null): ProfitPeriod {
-  return v === "7d" || v === "month" ? v : "today";
+  // Default to the last 7 days: "today" is empty until the first sale is entered.
+  return v === "today" || v === "month" ? v : "7d";
 }
 
 export function formatMoney(value: number, currency: string): string {

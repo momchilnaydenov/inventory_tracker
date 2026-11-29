@@ -11,7 +11,10 @@ export function RecipeHeaderClient({ hasRecipes }: { hasRecipes: boolean }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t("recipe_title")}</h1>
+        <div>
+          <h1 className="text-xl font-semibold">{t("recipe_title")}</h1>
+          <p className="text-sm text-fg-muted">Ястията, техните съставки и себестойност. Оттук се знае колко струва всяка порция.</p>
+        </div>
         <Link
           href="/recipes/new"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-terracotta px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-terracotta-dark transition-all"

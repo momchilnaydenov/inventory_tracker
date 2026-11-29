@@ -19,6 +19,7 @@ export const SECTIONS: NavSection[] = [
     icon: Package,
     tabs: [
       { href: "/stock", label: "Наличности" },
+      { href: "/stock/photo", label: "Снимки" },
       { href: "/ingredients", label: "Съставки" },
       { href: "/invoices", label: "Фактури" },
       { href: "/stock/waste", label: "Брак" },
@@ -38,13 +39,14 @@ export const SECTIONS: NavSection[] = [
   {
     id: "analytics",
     label: "Анализ",
-    href: "/orders",
+    href: "/profit",
     icon: BarChart3,
+    // Results first, then the data that feeds them.
     tabs: [
-      { href: "/orders", label: "Продажби" },
-      { href: "/recipes", label: "Рецепти" },
       { href: "/profit", label: "Печалба" },
       { href: "/forecast", label: "Прогноза" },
+      { href: "/orders", label: "Продажби" },
+      { href: "/recipes", label: "Меню" },
     ],
   },
   {

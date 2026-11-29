@@ -26,7 +26,12 @@ export default async function OrdersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Продажби</h1>
+      <div>
+        <h1 className="text-xl font-semibold">Продажби</h1>
+        <p className="text-sm text-fg-muted">
+          Докоснете ястие при всяка продажба — записва се 1 порция. От продажбите се смятат печалбата, прогнозата и разходът от склада.
+        </p>
+      </div>
 
       {recipes.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card px-5 py-10 text-center text-base text-fg-muted">

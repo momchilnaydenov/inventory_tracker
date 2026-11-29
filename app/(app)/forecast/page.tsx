@@ -116,7 +116,9 @@ export default async function ForecastPage() {
     <PageTransition>
       <div className="mb-6">
         <h1 className="text-xl font-semibold">Прогноза</h1>
-        <p className="text-sm text-fg-muted">Следващите 14 дни</p>
+        <p className="text-sm text-fg-muted">
+          Очакван оборот за следващите 14 дни според досегашните продажби и събитията в града. Използва се и в умната поръчка.
+        </p>
       </div>
 
       <div className="space-y-6">

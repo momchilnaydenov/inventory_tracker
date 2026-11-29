@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Drawer } from "vaul";
 import {
   Home, Package, ShoppingCart, BarChart3, Users, Bell, Sparkles, Store, ChevronLeft, ChevronRight,
   type LucideIcon,
@@ -10,9 +9,8 @@ import {
 import { canUseArea, type Area } from "@/lib/permissions";
 import { useRole } from "@/components/nav/RoleContext";
 import { logoutAction } from "@/app/(app)/actions";
-import { OPEN_INTRO_EVENT } from "./events";
+import { INTRO_SEEN_COOKIE, OPEN_INTRO_EVENT } from "./events";
 
-const SEEN_KEY = "stockline:intro-seen:v1";
 
 type Step = { icon: LucideIcon; title: string; text: string; href?: string; area?: Area; points?: string[] };
 
@@ -36,7 +34,7 @@ const STEPS: Step[] = [
     area: "stock",
     href: "/stock",
     text: "Бройте наличностите направо от телефона и отчитайте брака. Системата сама изчислява за колко дни ви стига всяка съставка.",
-    points: ["Сканирайте фактура със снимка — редовете се попълват сами", "Импорт на съставки от CSV"],
+    points: ["Снимайте рафтовете — количествата се разпознават сами", "Сканирайте фактура със снимка — редовете се попълват сами"],
   },
   {
     icon: ShoppingCart,
@@ -49,9 +47,10 @@ const STEPS: Step[] = [
   {
     icon: BarChart3,
     title: "Анализ",
-    area: "sales",
-    href: "/orders",
-    text: "Продажби, рецепти със себестойност, печалба по ястия и прогноза за оборота според събитията в града.",
+    area: "profit",
+    href: "/profit",
+    text: "Колко печелите и от кои ястия, плюс прогноза за оборота според събитията в града.",
+    points: ["Продажби: докоснете ястие при всяка продажба", "Меню: ястия, съставки и себестойност на порция"],
   },
   {
     icon: Users,
@@ -77,24 +76,13 @@ const STEPS: Step[] = [
   },
 ];
 
-export function PlatformIntro({ isDemo }: { isDemo: boolean }) {
+export function PlatformIntro({ isDemo, initialOpen }: { isDemo: boolean; initialOpen: boolean }) {
   const role = useRole();
   const steps = useMemo(() => STEPS.filter((s) => !s.area || canUseArea(role, s.area)), [role]);
-  const [open, setOpen] = useState(false);
+  // The server reads the "seen" cookie, so a first visit renders already open:
+  // no waiting for the page to load before the walkthrough appears.
+  const [open, setOpen] = useState(initialOpen);
   const [i, setI] = useState(0);
-
-  // First visit on this device: open once. Storage may be unavailable
-  // (private mode); then the intro simply opens every visit.
-  useEffect(() => {
-    let seen = false;
-    try {
-      seen = window.localStorage.getItem(SEEN_KEY) === "1";
-    } catch {}
-    if (!seen) {
-      const t = setTimeout(() => setOpen(true), 400);
-      return () => clearTimeout(t);
-    }
-  }, []);
 
   useEffect(() => {
     const onOpen = () => {
@@ -107,20 +95,36 @@ export function PlatformIntro({ isDemo }: { isDemo: boolean }) {
 
   function close() {
     setOpen(false);
-    try {
-      window.localStorage.setItem(SEEN_KEY, "1");
-    } catch {}
+    // One year; read by app/(app)/layout.tsx.
+    document.cookie = `${INTRO_SEEN_COOKIE}=1; path=/; max-age=31536000; samesite=lax`;
   }
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  if (!open) return null;
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
   const Icon = step.icon;
 
   return (
-    <Drawer.Root open={open} onOpenChange={(o) => (o ? setOpen(true) : close())}>
-      <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-w-lg flex-col rounded-t-3xl bg-bg px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] outline-none">
+    // Plain markup (no portal) so the server renders it: it is on screen with
+    // the first paint, before any JavaScript has loaded.
+    <>
+        <div className="fixed inset-0 z-50 bg-black/40" onClick={close} aria-hidden />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="intro-title"
+          aria-describedby="intro-text"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90vh] max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-bg px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl"
+        >
           <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />
 
           {i === 0 && isDemo && (
@@ -137,11 +141,11 @@ export function PlatformIntro({ isDemo }: { isDemo: boolean }) {
               <p className="text-sm text-fg-muted">
                 {i + 1} от {steps.length}
               </p>
-              <Drawer.Title className="text-xl font-semibold leading-tight">{step.title}</Drawer.Title>
+              <h2 id="intro-title" className="text-xl font-semibold leading-tight">{step.title}</h2>
             </div>
           </div>
 
-          <Drawer.Description className="mt-4 text-base leading-relaxed">{step.text}</Drawer.Description>
+          <p id="intro-text" className="mt-4 text-base leading-relaxed">{step.text}</p>
           {step.points && (
             <ul className="mt-3 flex flex-col gap-1.5">
               {step.points.map((p) => (
@@ -196,8 +200,7 @@ export function PlatformIntro({ isDemo }: { isDemo: boolean }) {
               </button>
             </form>
           )}
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+        </div>
+    </>
   );
 }

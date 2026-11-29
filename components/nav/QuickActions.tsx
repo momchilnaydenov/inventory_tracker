@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Drawer } from "vaul";
-import { Plus, ScanLine, ClipboardList, Trash2, Receipt, Sparkles, type LucideIcon } from "lucide-react";
+import { Plus, Camera, ScanLine, ClipboardList, Trash2, Receipt, Sparkles, type LucideIcon } from "lucide-react";
 import { openAssistant } from "@/lib/assistant/events";
 import { canOpenPath, canUseArea } from "@/lib/permissions";
 import { useRole } from "./RoleContext";
@@ -12,6 +12,7 @@ import { useRole } from "./RoleContext";
 type Action = { label: string; hint: string; icon: LucideIcon; href?: string };
 
 const ACTIONS: Action[] = [
+  { label: "Снимай склада", hint: "Наличности от снимки на рафтовете", icon: Camera, href: "/stock/photo" },
   { label: "Сканирай фактура", hint: "Снимка на фактурата от доставчик", icon: ScanLine, href: "/invoices/scan" },
   { label: "Преброй наличности", hint: "Обнови количествата на склад", icon: ClipboardList, href: "/stock" },
   { label: "Отчети брак", hint: "Изхвърлени или развалени продукти", icon: Trash2, href: "/stock/waste" },

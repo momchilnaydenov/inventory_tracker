@@ -57,7 +57,10 @@ export default async function ProfitPage({
 
   return (
     <PageTransition>
-      <h1 className="mb-4 text-xl font-semibold">Печалба</h1>
+      <h1 className="text-xl font-semibold">Печалба</h1>
+      <p className="mb-4 text-sm text-fg-muted">
+        Колко печелите: оборот, себестойност на храната и кои ястия носят пари. Смята се от въведените продажби и цените в менюто.
+      </p>
 
       <div className="mb-6 inline-flex rounded-full border border-border bg-card p-1" role="tablist">
         {TABS.map((t) => (

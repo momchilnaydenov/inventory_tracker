@@ -34,7 +34,7 @@ export const translations = {
     dash_order_qty: "поръчай",
 
     // Recipes
-    recipe_title: "Рецепти & Меню",
+    recipe_title: "Меню",
     recipe_subtitle: "Управление на ястия, съставки за 1 порция, себестойност и марж",
     recipe_add_btn: "+ Нова рецепта",
     recipe_empty_title: "Няма въведени рецепти",
@@ -162,7 +162,7 @@ export const translations = {
     dash_order_qty: "reorder",
 
     // Recipes
-    recipe_title: "Recipes & Menu",
+    recipe_title: "Menu",
     recipe_subtitle: "Manage dish portion ingredients, food cost, and margins",
     recipe_add_btn: "+ New Recipe",
     recipe_empty_title: "No recipes added yet",
