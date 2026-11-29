@@ -5,6 +5,7 @@ import { requireUserId } from "@/lib/auth";
 import { allowQuestion } from "@/lib/assistant/rate-limit";
 import { systemPrompt } from "@/lib/assistant/prompt";
 import { TOOL_DEFS, runTool, type AssistantLink } from "@/lib/assistant/tools";
+import { askGroq, GroqError } from "@/lib/assistant/groq";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -32,7 +33,10 @@ export async function POST(req: Request) {
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return json("Асистентът не е конфигуриран — добавете ANTHROPIC_API_KEY", 503);
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!apiKey && !groqKey) {
+    return json("Асистентът не е конфигуриран — добавете GROQ_API_KEY или ANTHROPIC_API_KEY", 503);
+  }
 
   if (!allowQuestion(userId)) {
     return json("Достигнахте лимита от 20 въпроса на час. Опитайте отново по-късно.", 429);
@@ -40,8 +44,39 @@ export async function POST(req: Request) {
 
   const user = await db.user.findUnique({ where: { id: userId }, select: { businessName: true } });
   const system = systemPrompt(user?.businessName ?? "Ресторант", new Date().toISOString().slice(0, 10));
-  const client = new Anthropic({ apiKey, maxRetries: 1 });
   const links: AssistantLink[] = [];
+
+  // Groq (open models) when there is no Anthropic key.
+  if (!apiKey && groqKey) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (o: object) => controller.enqueue(encoder.encode(JSON.stringify(o) + "\n"));
+        try {
+          const text = await askGroq({ apiKey: groqKey, userId, system, history: parsed.data.messages, links });
+          send({ t: "text", d: text });
+          if (links.length) send({ t: "links", links });
+          send({ t: "done" });
+        } catch (e) {
+          console.error("groq assistant failed", e instanceof GroqError ? `${e.status} ${e.message}` : e);
+          send({
+            t: "error",
+            m:
+              e instanceof GroqError && e.status === 429
+                ? "Асистентът е претоварен. Опитайте след минута."
+                : "Възникна грешка при връзката с асистента. Опитайте отново.",
+          });
+        } finally {
+          controller.close();
+        }
+      },
+    });
+    return new Response(stream, {
+      headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
+  const client = new Anthropic({ apiKey, maxRetries: 1 });
   const messages: Anthropic.MessageParam[] = parsed.data.messages;
 
   const encoder = new TextEncoder();
