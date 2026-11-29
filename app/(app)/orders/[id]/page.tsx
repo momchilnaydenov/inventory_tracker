@@ -1,3 +1,4 @@
+import { guardArea } from "@/lib/guard";
 import { redirect } from "next/navigation";
 
 export default async function OrderDetailPage({
@@ -5,6 +6,7 @@ export default async function OrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await guardArea("sales");
   await params;
   redirect("/orders");
 }

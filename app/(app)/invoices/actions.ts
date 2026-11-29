@@ -1,12 +1,15 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+import { syncAlertsQuietly } from "@/lib/alerts/sync";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 
 export async function createInvoice(formData: FormData) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("invoices");
   if (!userId) redirect("/login");
 
   const distributorId = (formData.get("distributorId") as string)?.trim();
@@ -96,6 +99,8 @@ export async function createInvoice(formData: FormData) {
     }
   });
 
+  await logActivity("invoice.create", "Въведе фактура", "/invoices");
+  await syncAlertsQuietly(userId);
   revalidatePath("/invoices");
   revalidatePath("/ingredients");
   revalidatePath("/stock");

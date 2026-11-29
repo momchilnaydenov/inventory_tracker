@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 
 /**
  * Logs a sale of `quantitySold` units of a recipe. Creates an Order and
@@ -10,7 +10,7 @@ import { getSessionUserId } from "@/lib/auth";
  * keeping the materialized currentQuantity in sync.
  */
 export async function logOrder(recipeId: string, quantitySold: number) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("sales");
   if (!userId) throw new Error("Не сте влезли");
   if (quantitySold <= 0) return;
 

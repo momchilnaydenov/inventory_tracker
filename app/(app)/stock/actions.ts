@@ -1,9 +1,12 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+import { syncAlertsQuietly } from "@/lib/alerts/sync";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { Prisma } from "@/app/generated/prisma/client";
 
 /**
@@ -12,7 +15,7 @@ import { Prisma } from "@/app/generated/prisma/client";
  * StockMovement so history stays consistent.
  */
 export async function submitStockCounts(formData: FormData) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("stock");
   if (!userId) throw new Error("Не сте влезли");
 
   const entries: { ingredientId: string; quantity: number }[] = [];
@@ -32,7 +35,8 @@ export async function submitStockCounts(formData: FormData) {
 
   const ids = entries.map((e) => e.ingredientId);
   const current = await db.ingredient.findMany({
-    where: { id: { in: ids } },
+    // only this restaurant's ingredients, whatever ids the form posted
+    where: { id: { in: ids }, userId },
     select: { id: true, currentQuantity: true },
   });
   const currentById = new Map(current.map((c) => [c.id, c.currentQuantity]));
@@ -60,6 +64,9 @@ export async function submitStockCounts(formData: FormData) {
 
   if (ops.length > 0) {
     await db.$transaction(ops);
+    const n = ops.length / 2;
+    await logActivity("stock.count", `Отчете ${n} ${n === 1 ? "наличност" : "наличности"}`, "/stock");
+    await syncAlertsQuietly(userId);
   }
 
   revalidatePath("/stock");

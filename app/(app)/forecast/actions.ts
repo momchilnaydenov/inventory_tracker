@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { runForecast } from "@/lib/forecast/run";
 
 export type ActionState = { ok: boolean; message?: string; agentError?: string };
 
 export async function runForecastAction(): Promise<ActionState> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("forecast");
   if (!userId) return { ok: false, message: "Не сте влезли" };
   const res = await runForecast(userId);
   revalidatePath("/forecast");
@@ -19,7 +19,7 @@ export async function runForecastAction(): Promise<ActionState> {
 }
 
 export async function updateCityAction(city: string): Promise<ActionState> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("forecast");
   if (!userId) return { ok: false, message: "Не сте влезли" };
   const value = city.trim();
   if (!value) return { ok: false, message: "Въведете град" };
@@ -34,7 +34,7 @@ export async function addEventAction(input: {
   type: string;
   upliftPct: number;
 }): Promise<ActionState> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("forecast");
   if (!userId) return { ok: false, message: "Не сте влезли" };
   const name = input.name.trim();
   if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)) {
@@ -56,7 +56,7 @@ export async function addEventAction(input: {
 }
 
 export async function deleteEventAction(id: string): Promise<ActionState> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("forecast");
   if (!userId) return { ok: false, message: "Не сте влезли" };
   await db.event.deleteMany({ where: { id, userId } });
   revalidatePath("/forecast");

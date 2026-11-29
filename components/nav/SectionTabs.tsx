@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { resolveNav } from "./sections";
+import { useRole } from "./RoleContext";
+import { canOpenPath } from "@/lib/permissions";
 
 export function SectionTabs() {
   const pathname = usePathname();
   const { section, tab } = resolveNav(pathname);
-  if (!section || section.tabs.length === 0) return null;
+  const role = useRole();
+  const tabs = section ? section.tabs.filter((t) => canOpenPath(role, t.href)) : [];
+  if (!section || tabs.length < 2) return null;
 
   return (
     <nav
@@ -15,7 +19,7 @@ export function SectionTabs() {
       className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur"
     >
       <div className="flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {section.tabs.map((t) => {
+        {tabs.map((t) => {
           const active = tab?.href === t.href;
           return (
             <Link

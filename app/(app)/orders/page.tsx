@@ -1,3 +1,4 @@
+import { guardArea } from "@/lib/guard";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -5,6 +6,7 @@ import { getSessionUserId } from "@/lib/auth";
 import { QuickEntryGrid } from "./QuickEntryGrid";
 
 export default async function OrdersPage() {
+  await guardArea("sales");
   const userId = await getSessionUserId();
   if (!userId) redirect("/login");
 

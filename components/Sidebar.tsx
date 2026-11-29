@@ -6,12 +6,16 @@ import { Settings, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/(app)/actions";
 import { useTranslation } from "@/lib/i18n/context";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { SECTIONS, resolveNav } from "@/components/nav/sections";
+import { resolveNav } from "@/components/nav/sections";
+import { useNavSections } from "@/components/nav/RoleContext";
+import { AlertsBell } from "@/components/nav/AlertsBell";
+import { HelpButton } from "@/components/intro/HelpButton";
 
 export function Sidebar({ businessName }: { businessName: string }) {
   const pathname = usePathname();
   const { t } = useTranslation();
   const { section: current, tab } = resolveNav(pathname);
+  const sections = useNavSections();
 
   return (
     <aside className="hidden h-screen w-60 md:flex shrink-0 sticky top-0 flex-col border-r border-border bg-card-alt px-4 py-6">
@@ -20,11 +24,14 @@ export function Sidebar({ businessName }: { businessName: string }) {
           <p className="text-lg font-semibold tracking-tight text-terracotta">StockLine</p>
           <p className="mt-0.5 truncate text-xs text-fg-muted">{businessName}</p>
         </div>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-1">
+          <AlertsBell />
+          <LanguageSwitcher />
+        </div>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
-        {SECTIONS.map((s) => {
+        {sections.map((s) => {
           const active = current?.id === s.id;
           const Icon = s.icon;
           return (
@@ -65,6 +72,7 @@ export function Sidebar({ businessName }: { businessName: string }) {
       </nav>
 
       <div className="flex flex-col gap-1">
+        <HelpButton withLabel />
         <Link
           href="/settings"
           className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${

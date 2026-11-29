@@ -12,12 +12,27 @@ export function proxy(request: NextRequest) {
     pathname === "/login" ||
     pathname.startsWith("/login/") ||
     pathname === "/register" ||
-    pathname.startsWith("/register/");
+    pathname.startsWith("/register/") ||
+    pathname.startsWith("/invite/") ||
+    pathname === "/demo" ||
+    // Vercel Cron: authenticated with CRON_SECRET inside the route.
+    pathname.startsWith("/api/cron/");
 
   if (!isPublic && !request.cookies.has(SESSION_COOKIE_NAME)) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    // No login step: enter the demo restaurant, then continue to this page.
+    // API calls still get a redirect they cannot follow into the demo.
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Не сте влезли" }, { status: 401 });
+    }
+    const demo = new URL("/demo", request.url);
+    demo.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(demo);
   }
-  return NextResponse.next();
+  // Layouts cannot read the URL; pass it on so app/(app)/layout.tsx can check
+  // whether the person's role may open this page.
+  const headers = new Headers(request.headers);
+  headers.set("x-pathname", pathname);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {

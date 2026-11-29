@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId, hashPassword, verifyPassword, destroySession } from "@/lib/auth";
+import { getSession, requireUserId, hashPassword, verifyPassword, destroySession } from "@/lib/auth";
 
 export async function updateBusinessSettings(formData: FormData) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("restaurant");
   if (!userId) throw new Error("Не сте влезли");
 
   const businessName = String(formData.get("businessName") ?? "").trim();
@@ -23,7 +23,8 @@ export async function updateBusinessSettings(formData: FormData) {
 }
 
 export async function changePassword(formData: FormData): Promise<{ error?: string }> {
-  const userId = await getSessionUserId();
+  // the person's own password, not the restaurant owner's
+  const userId = (await getSession())?.personId;
   if (!userId) return { error: "Не сте влезли" };
 
   const current = String(formData.get("currentPassword") ?? "");

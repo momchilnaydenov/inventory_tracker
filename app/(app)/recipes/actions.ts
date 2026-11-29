@@ -3,10 +3,10 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 
 export async function createRecipeAction(formData: FormData) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("recipes");
   if (!userId) redirect("/login");
 
   const name = (formData.get("name") as string)?.trim();
@@ -51,7 +51,7 @@ export async function createRecipeAction(formData: FormData) {
 }
 
 export async function updateRecipeAction(id: string, formData: FormData) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("recipes");
   if (!userId) redirect("/login");
 
   const name = (formData.get("name") as string)?.trim();
@@ -101,7 +101,7 @@ export async function updateRecipeAction(id: string, formData: FormData) {
 }
 
 export async function deleteRecipeAction(id: string) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("recipes");
   if (!userId) redirect("/login");
 
   await db.recipe.delete({ where: { id } });

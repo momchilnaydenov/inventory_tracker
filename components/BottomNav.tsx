@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SECTIONS, resolveNav } from "@/components/nav/sections";
+import { resolveNav } from "@/components/nav/sections";
+import { useNavSections } from "@/components/nav/RoleContext";
 
 export function BottomNav() {
   const pathname = usePathname();
   const { section: current } = resolveNav(pathname);
+  const sections = useNavSections();
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 md:hidden border-t border-border/80 bg-card/95 backdrop-blur-md shadow-lg">
       <div className="flex items-end justify-around px-2 pb-safe-bottom">
-        {SECTIONS.map((s) => {
+        {sections.map((s) => {
           const active = current?.id === s.id;
           const Icon = s.icon;
           return (

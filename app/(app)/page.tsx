@@ -1,8 +1,8 @@
+import { guardArea } from "@/lib/guard";
 import Link from "next/link";
 import { Package } from "lucide-react";
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { canUseArea } from "@/lib/permissions";
 import { riskRank } from "@/lib/stock";
 import { getStockStatsMap } from "@/lib/stock-server";
 import { PageTransition } from "@/components/PageTransition";
@@ -13,8 +13,9 @@ import { ProfitTiles } from "@/components/ProfitTiles";
 import { getProfitSummary } from "@/lib/profit";
 
 export default async function DashboardPage() {
-  const userId = await getSessionUserId();
-  if (!userId) redirect("/login");
+  const session = await guardArea("dashboard");
+  const userId = session.tenantId;
+  const showMoney = canUseArea(session.role, "profit");
 
   const ingredients = await db.ingredient.findMany({
     where: { userId, isActive: true },
@@ -23,7 +24,8 @@ export default async function DashboardPage() {
   const statsMap = await getStockStatsMap(ingredients);
 
   const setup = await getSetupProgress(userId);
-  const checklist = <SetupChecklist items={setup.items} completed={setup.completed} />;
+  const checklist =
+    session.role === "owner" ? <SetupChecklist items={setup.items} completed={setup.completed} /> : null;
 
   if (ingredients.length === 0) {
     return (
@@ -72,7 +74,9 @@ export default async function DashboardPage() {
       })
     : [];
 
-  const profit = await getProfitSummary(userId, "7d");
+  const profit = showMoney
+    ? await getProfitSummary(userId, "7d")
+    : { revenue: 0, foodCost: 0, grossProfit: 0, marginPct: 0, currency: "" };
   const potentialWaste = risks.filter((r) => r.overstock).length;
 
   const riskSorted = [...atRisk].sort((a, b) => {
@@ -89,7 +93,7 @@ export default async function DashboardPage() {
         potentialWasteCount={potentialWaste}
         riskSorted={riskSorted}
       />
-      {profit.revenue > 0 && (
+      {showMoney && profit.revenue > 0 && (
         <section className="mt-6">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold">Печалба · 7 дни</h2>

@@ -1,16 +1,18 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { UNITS, CATEGORIES } from "@/lib/labels";
 import type { IngredientCategory, Unit } from "@/app/generated/prisma/enums";
 
 type ActionState = { error?: string } | null;
 
 async function requireUser() {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("ingredients");
   if (!userId) throw new Error("Не сте влезли");
   return userId;
 }
@@ -95,6 +97,7 @@ export async function createIngredient(_prev: ActionState, formData: FormData): 
         });
       }
     });
+    await logActivity("ingredient.create", `Добави съставка „${name}“`, "/ingredients");
   } catch (e) {
     return { error: friendlyError(e) };
   }

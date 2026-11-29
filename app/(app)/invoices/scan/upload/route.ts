@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { analyzeInvoice } from "@/lib/ocr/engine";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export const maxDuration = 300;
 const MAX_BYTES = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("invoices");
   if (!userId) return NextResponse.json({ error: "Не сте влезли" }, { status: 401 });
 
   const form = await req.formData();

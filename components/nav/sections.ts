@@ -57,6 +57,7 @@ export const SECTIONS: NavSection[] = [
       { href: "/payroll/staff", label: "Персонал" },
       { href: "/payroll/shifts", label: "Смени" },
       { href: "/payroll/runs", label: "Заплати" },
+      { href: "/team", label: "Достъп" },
     ],
   },
 ];

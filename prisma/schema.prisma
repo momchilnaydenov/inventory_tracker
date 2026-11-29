@@ -60,6 +60,22 @@ model User {
   forecastRuns ForecastRun[]
   forecasts    Forecast[]
   invoiceScans InvoiceScan[]
+
+  // Team (Phase A). A user WITHOUT a membership owns their own restaurant
+  // (tenant id = their own id). A user WITH a membership works in the
+  // restaurant of `membership.tenantId`.
+  membership        Membership?        @relation("MemberUser")
+  members           Membership[]       @relation("TenantMembers")
+  invites           Invite[]           @relation("TenantInvites")
+  activity          ActivityLog[]      @relation("TenantActivity")
+  alerts            Alert[]            @relation("TenantAlerts")
+  pushSubscriptions PushSubscription[]
+
+  // Notification preferences (per person)
+  notifyPush     Boolean @default(true)
+  /// quiet hours in Europe/Sofia local time, e.g. 23 -> 7; null = none
+  quietFromHour  Int?
+  quietToHour    Int?
 }
 
 model Ingredient {
@@ -227,6 +243,7 @@ model Staff {
 
   shifts       Shift[]
   payrollLines PayrollLine[]
+  membership   Membership?
 
   @@index([userId])
 }
@@ -361,6 +378,109 @@ model InvoiceScan {
   result    Json?
   invoiceId String?
   error     String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ─── Phase A: team, activity, alerts, push ───────────────────────────────
+
+enum Role {
+  owner
+  manager
+  chef
+  staff
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  /// the restaurant = the owner's User.id
+  tenantId  String
+  tenant    User     @relation("TenantMembers", fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String   @unique
+  user      User     @relation("MemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  role      Role
+  staffId   String?  @unique
+  staff     Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model Invite {
+  id          String    @id @default(cuid())
+  tenantId    String
+  tenant      User      @relation("TenantInvites", fields: [tenantId], references: [id], onDelete: Cascade)
+  role        Role
+  token       String    @unique
+  staffId     String?
+  createdById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  acceptedBy  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([tenantId])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    User     @relation("TenantActivity", fields: [tenantId], references: [id], onDelete: Cascade)
+  /// the person who did it (null = system / cron)
+  actorId   String?
+  actorName String?
+  action    String
+  summary   String
+  href      String?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+enum AlertSeverity {
+  info
+  warning
+  critical
+}
+
+enum AlertStatus {
+  open
+  acknowledged
+  resolved
+}
+
+model Alert {
+  id               String        @id @default(cuid())
+  tenantId         String
+  tenant           User          @relation("TenantAlerts", fields: [tenantId], references: [id], onDelete: Cascade)
+  /// stable identity of the condition, e.g. "stock:<ingredientId>"
+  key              String
+  kind             String
+  severity         AlertSeverity
+  title            String
+  body             String?
+  href             String?
+  status           AlertStatus   @default(open)
+  firstSeenAt      DateTime      @default(now())
+  lastSeenAt       DateTime      @default(now())
+  acknowledgedAt   DateTime?
+  acknowledgedById String?
+  resolvedAt       DateTime?
+  notifiedAt       DateTime?
+
+  @@unique([tenantId, key])
+  @@index([tenantId, status])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
   createdAt DateTime @default(now())
 
   @@index([userId])

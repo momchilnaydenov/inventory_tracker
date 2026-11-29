@@ -1,9 +1,12 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+import { syncAlertsQuietly } from "@/lib/alerts/sync";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { fromSofia } from "@/lib/payroll/calc";
 import { computeMonth, labourCost } from "@/lib/payroll/service";
 import { isMonth } from "@/lib/payroll/format";
@@ -13,7 +16,7 @@ type ActionState = { error?: string } | null;
 class ValidationError extends Error {}
 
 async function requireUser() {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("payroll");
   if (!userId) throw new Error("Не сте влезли");
   return userId;
 }
@@ -156,6 +159,7 @@ export async function computeRun(_p: ActionState, fd: FormData): Promise<ActionS
   } catch (e) {
     return { error: friendly(e) };
   }
+  await logActivity("payroll.compute", "Изчисли заплати", `/payroll/runs/${runId}`);
   revalidatePath("/payroll", "layout");
   redirect(`/payroll/runs/${runId}`);
 }
@@ -163,5 +167,7 @@ export async function computeRun(_p: ActionState, fd: FormData): Promise<ActionS
 export async function approveRun(id: string, _fd: FormData) {
   const userId = await requireUser();
   await db.payrollRun.updateMany({ where: { id, userId }, data: { status: "approved" } });
+  await logActivity("payroll.approve", "Одобри заплати", `/payroll/runs/${id}`);
+  await syncAlertsQuietly(userId);
   revalidatePath("/payroll", "layout");
 }

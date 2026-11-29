@@ -1,10 +1,10 @@
 import ExcelJS from "exceljs";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { monthLabel } from "@/lib/payroll/format";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ runId: string }> }) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("payroll");
   if (!userId) return new Response("Unauthorized", { status: 401 });
   const { runId } = await ctx.params;
   const run = await db.payrollRun.findFirst({

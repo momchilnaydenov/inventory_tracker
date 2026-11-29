@@ -1,16 +1,18 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { CATEGORIES } from "@/lib/labels";
 import type { IngredientCategory } from "@/app/generated/prisma/enums";
 
 type ActionState = { error?: string } | null;
 
 async function requireUser() {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("purchasing");
   if (!userId) throw new Error("Не сте влезли");
   return userId;
 }
@@ -74,6 +76,7 @@ export async function createDistributor(_prev: ActionState, formData: FormData):
     const data = parse(formData);
     await assertUniqueName(userId, data.name);
     await db.distributor.create({ data: { ...data, userId } });
+    await logActivity("distributor.create", `Добави доставчик „${data.name}“`, "/distributors");
   } catch (e) {
     return { error: friendlyError(e) };
   }

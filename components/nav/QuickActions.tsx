@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { Drawer } from "vaul";
 import { Plus, ScanLine, ClipboardList, Trash2, Receipt, Sparkles, type LucideIcon } from "lucide-react";
 import { openAssistant } from "@/lib/assistant/events";
+import { canOpenPath, canUseArea } from "@/lib/permissions";
+import { useRole } from "./RoleContext";
 
 type Action = { label: string; hint: string; icon: LucideIcon; href?: string };
 
@@ -20,6 +22,8 @@ const ACTIONS: Action[] = [
 export function QuickActions() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const role = useRole();
+  const actions = ACTIONS.filter((a) => (a.href ? canOpenPath(role, a.href) : canUseArea(role, "assistant")));
 
   useEffect(() => {
     setOpen(false);
@@ -58,7 +62,7 @@ export function QuickActions() {
           <Drawer.Title className="mb-3 text-lg font-semibold">Бързи действия</Drawer.Title>
           <Drawer.Description className="sr-only">Изберете действие</Drawer.Description>
           <div className="flex flex-col gap-2">
-            {ACTIONS.map((a) =>
+            {actions.map((a) =>
               a.href ? (
                 <Link key={a.label} href={a.href} onClick={() => setOpen(false)} className={row}>
                   {inner(a)}

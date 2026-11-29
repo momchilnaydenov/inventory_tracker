@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { MessageCircle, ChevronRight } from "lucide-react";
 import { openAssistant } from "@/lib/assistant/events";
+import { canUseArea } from "@/lib/permissions";
+import { useRole } from "@/components/nav/RoleContext";
 import { useTranslation } from "@/lib/i18n/context";
 import {
   ingredientName,
@@ -37,6 +39,7 @@ export function DashboardClient({
   riskSorted: DashboardRiskItem[];
 }) {
   const { t, locale } = useTranslation();
+  const role = useRole();
 
   return (
     <div className="space-y-6">
@@ -64,6 +67,7 @@ export function DashboardClient({
         </div>
       </div>
 
+      {canUseArea(role, "assistant") && (
       <button
         type="button"
         onClick={() => openAssistant()}
@@ -73,6 +77,7 @@ export function DashboardClient({
         <span className="flex-1">Попитай асистента</span>
         <ChevronRight className="h-5 w-5 text-fg-muted" />
       </button>
+      )}
 
       {/* Risk List */}
       <section>

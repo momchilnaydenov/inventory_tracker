@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import type { IngredientCategory, Unit } from "@/app/generated/prisma/enums";
 import { revalidatePath } from "next/cache";
 
@@ -58,7 +58,7 @@ export interface ImportResult {
 }
 
 export async function importIngredients(rows: ImportRow[]): Promise<ImportResult> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("ingredients");
   if (!userId) throw new Error("Не сте влезли");
 
   let created = 0;

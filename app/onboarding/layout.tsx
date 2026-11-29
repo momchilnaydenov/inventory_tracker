@@ -1,9 +1,8 @@
-import { redirect } from "next/navigation";
-import { getSessionUserId } from "@/lib/auth";
+import { guardArea } from "@/lib/guard";
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
-  const userId = await getSessionUserId();
-  if (!userId) redirect("/login");
+  // Only the owner sets the restaurant up; staff go to their home page.
+  await guardArea("restaurant");
   return (
     <div className="min-h-screen bg-bg px-4 py-6">
       <div className="mx-auto max-w-xl">{children}</div>

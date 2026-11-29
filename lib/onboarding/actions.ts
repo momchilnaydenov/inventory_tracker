@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { createSession, getSessionUserId } from "@/lib/auth";
+import { createSession, requireUserId } from "@/lib/auth";
 import { RESTAURANT_TYPES, templateFor } from "./templates";
 import { applyCounts, countCategories } from "./counts";
 
 async function requireUser() {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("restaurant");
   if (!userId) redirect("/login");
   return userId;
 }

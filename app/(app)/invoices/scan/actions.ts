@@ -1,9 +1,12 @@
 "use server";
 
+import { logActivity } from "@/lib/activity";
+import { syncAlertsQuietly } from "@/lib/alerts/sync";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import type { Unit } from "@/app/generated/prisma/enums";
 
 export type ConfirmLine = {
@@ -25,7 +28,7 @@ export type ConfirmPayload = {
 };
 
 export async function confirmScan(payload: ConfirmPayload): Promise<{ error: string } | never> {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("invoices");
   if (!userId) redirect("/login");
 
   const scan = await db.invoiceScan.findFirst({ where: { id: payload.scanId, userId } });
@@ -119,6 +122,8 @@ export async function confirmScan(payload: ConfirmPayload): Promise<{ error: str
     });
   });
 
+  await logActivity("invoice.scan", "Потвърди сканирана фактура", "/invoices");
+  await syncAlertsQuietly(userId);
   revalidatePath("/invoices");
   revalidatePath("/ingredients");
   revalidatePath("/stock");

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getSessionUserId } from "@/lib/auth";
+import { requireUserId } from "@/lib/auth";
 import { allowQuestion } from "@/lib/assistant/rate-limit";
 import { systemPrompt } from "@/lib/assistant/prompt";
 import { TOOL_DEFS, runTool, type AssistantLink } from "@/lib/assistant/tools";
@@ -23,7 +23,7 @@ const Body = z.object({
 const json = (error: string, status: number) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const userId = await getSessionUserId();
+  const userId = await requireUserId("assistant");
   if (!userId) return json("Моля, влезте в профила си.", 401);
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
