@@ -60,7 +60,7 @@ export default async function AlertsPage() {
       {active.length === 0 ? (
         <EmptyState title="Всичко е наред" description="Когато нещо свършва, фактура чака или заплатите закъсняват, ще го видите тук и на телефона." />
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="stagger flex flex-col gap-3">
           {active.map((a) => {
             const sev = SEVERITY[a.severity];
             const Icon = sev.icon;

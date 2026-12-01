@@ -18,7 +18,7 @@ export function AlertsBell() {
     >
       <Bell className="h-5 w-5" />
       {count > 0 && (
-        <span className="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-[11px] font-semibold leading-none text-white">
+        <span key={count} className="animate-pop absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-[11px] font-semibold leading-none text-white">
           {count > 99 ? "99+" : count}
         </span>
       )}

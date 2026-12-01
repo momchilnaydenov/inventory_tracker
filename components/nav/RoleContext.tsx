@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
+import { MotionConfig } from "framer-motion";
 import { canOpenPath, type Role } from "@/lib/permissions";
 import { SECTIONS, type NavSection } from "./sections";
 
@@ -9,7 +10,11 @@ const ShellContext = createContext<Shell>({ role: "owner", alertCount: 0, isDemo
 
 export function RoleProvider({ role, alertCount, isDemo, children }: Shell & { children: React.ReactNode }) {
   const value = useMemo(() => ({ role, alertCount, isDemo }), [role, alertCount, isDemo]);
-  return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
+  return (
+    <ShellContext.Provider value={value}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </ShellContext.Provider>
+  );
 }
 
 export function useRole(): Role {

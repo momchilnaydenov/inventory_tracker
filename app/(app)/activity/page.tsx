@@ -37,7 +37,7 @@ export default async function ActivityPage() {
         groups.map((g) => (
           <section key={g.day}>
             <h2 className="mb-2 text-sm font-semibold capitalize text-fg-muted">{g.day}</h2>
-            <ul className="flex flex-col gap-2">
+            <ul className="stagger flex flex-col gap-2">
               {g.rows.map((r) => {
                 const inner = (
                   <>

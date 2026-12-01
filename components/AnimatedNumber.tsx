@@ -6,20 +6,24 @@ import { useState } from "react";
 
 export function AnimatedNumber({
   value,
+  from,
   decimals = 0,
   prefix = "",
   suffix = "",
   className,
 }: {
   value: number;
+  /** start here on first render (e.g. 0 to count up); defaults to `value` */
+  from?: number;
   decimals?: number;
   prefix?: string;
   suffix?: string;
   className?: string;
 }) {
-  const motionValue = useMotionValue(value);
-  const [display, setDisplay] = useState(value);
-  const prev = useRef(value);
+  const start = from ?? value;
+  const motionValue = useMotionValue(start);
+  const [display, setDisplay] = useState(start);
+  const prev = useRef(start);
 
   useMotionValueEvent(motionValue, "change", (latest) => {
     setDisplay(latest);

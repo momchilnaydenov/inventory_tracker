@@ -117,13 +117,13 @@ export function PlatformIntro({ isDemo, initialOpen }: { isDemo: boolean; initia
     // Plain markup (no portal) so the server renders it: it is on screen with
     // the first paint, before any JavaScript has loaded.
     <>
-        <div className="fixed inset-0 z-50 bg-black/40" onClick={close} aria-hidden />
+        <div className="animate-fade-in fixed inset-0 z-50 bg-black/40" onClick={close} aria-hidden />
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="intro-title"
           aria-describedby="intro-text"
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90vh] max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-bg px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl"
+          className="animate-sheet-up fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90vh] max-w-lg flex-col overflow-y-auto rounded-t-3xl bg-bg px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl"
         >
           <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />
 
@@ -133,6 +133,8 @@ export function PlatformIntro({ isDemo, initialOpen }: { isDemo: boolean; initia
             </p>
           )}
 
+          {/* re-keyed per step so each screen fades in */}
+          <div key={i} className="animate-fade-in">
           <div className="flex items-start gap-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-terracotta/10 text-terracotta">
               <Icon className="h-6 w-6" />
@@ -161,6 +163,8 @@ export function PlatformIntro({ isDemo, initialOpen }: { isDemo: boolean; initia
               Отвори „{step.title}“ →
             </Link>
           )}
+
+          </div>
 
           <div className="mt-5 flex justify-center gap-1.5" aria-hidden>
             {steps.map((s, n) => (

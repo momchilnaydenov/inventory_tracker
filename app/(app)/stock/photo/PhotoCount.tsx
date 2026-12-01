@@ -110,7 +110,7 @@ export function PhotoCount({ ingredients }: { ingredients: Ingredient[] }) {
             className="space-y-3"
           >
             <p className="text-sm text-fg-muted">Проверете числата и махнете отметката там, където не сте сигурни.</p>
-            <ul className="flex flex-col gap-3">
+            <ul className="stagger flex flex-col gap-3">
               {matched.map((it) => {
                 const ing = byId.get(it.ingredientId)!;
                 const on = !!included[it.ingredientId];

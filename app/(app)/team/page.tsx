@@ -50,7 +50,7 @@ export default async function TeamPage() {
 
       <section>
         <h2 className="mb-3 text-base font-semibold">Хора с достъп ({members.length + 1})</h2>
-        <ul className="flex flex-col gap-3">
+        <ul className="stagger flex flex-col gap-3">
           <li className="rounded-2xl border border-border bg-card px-4 py-3 shadow-sm">
             <p className="text-base font-medium break-all">{owner?.email}</p>
             <p className="mt-0.5 text-sm text-fg-muted">{ROLE_LABELS.owner}</p>

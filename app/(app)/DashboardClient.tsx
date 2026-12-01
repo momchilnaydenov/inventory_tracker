@@ -5,6 +5,7 @@ import { MessageCircle, ChevronRight } from "lucide-react";
 import { openAssistant } from "@/lib/assistant/events";
 import { canUseArea } from "@/lib/permissions";
 import { useRole } from "@/components/nav/RoleContext";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { useTranslation } from "@/lib/i18n/context";
 import {
   ingredientName,
@@ -46,23 +47,23 @@ export function DashboardClient({
       <h1 className="text-xl font-semibold">{t("dash_title")}</h1>
 
       {/* Metric Tiles */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="stagger grid grid-cols-3 gap-3">
         <Link
           href="/distributors"
           className="rounded-2xl border border-border bg-card p-3 shadow-sm hover:border-terracotta/40 transition-all"
         >
-          <p className="text-2xl font-semibold tabular-nums text-terracotta">{suppliersTodayCount}</p>
+          <p className="text-2xl font-semibold tabular-nums text-terracotta"><AnimatedNumber value={suppliersTodayCount} from={0} /></p>
           <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_suppliers_today")}</p>
         </Link>
         <Link
           href="/stock?tab=risk"
           className="rounded-2xl border border-border bg-card p-3 shadow-sm hover:border-brick/40 transition-all"
         >
-          <p className="text-2xl font-semibold tabular-nums text-brick">{atRiskCount}</p>
+          <p className="text-2xl font-semibold tabular-nums text-brick"><AnimatedNumber value={atRiskCount} from={0} /></p>
           <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_risk_ingredients")}</p>
         </Link>
         <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
-          <p className="text-2xl font-semibold tabular-nums text-amber-dark">{potentialWasteCount}</p>
+          <p className="text-2xl font-semibold tabular-nums text-amber-dark"><AnimatedNumber value={potentialWasteCount} from={0} /></p>
           <p className="mt-1 text-sm leading-snug text-fg-muted break-words">{t("dash_overstock")}</p>
         </div>
       </div>
@@ -95,7 +96,7 @@ export function DashboardClient({
             {t("dash_no_risk")}
           </div>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className="stagger flex flex-col gap-3">
             {riskSorted.map(({ ing, risk, suggested, daysLeft }) => (
               <li key={ing.id}>
                 <Link

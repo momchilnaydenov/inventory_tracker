@@ -1,15 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
-
+// Pages used to animate themselves; app/(app)/template.tsx now does it for
+// every page, so this only keeps existing imports working.
 export function PageTransition({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <>{children}</>;
 }

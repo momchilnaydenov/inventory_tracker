@@ -34,7 +34,7 @@ export function BottomNav() {
                     : "text-fg-muted hover:text-fg"
                 }`}
               >
-                <Icon className={s.accent ? "h-6 w-6" : "h-5 w-5"} />
+                <Icon className={`${s.accent ? "h-6 w-6" : "h-5 w-5"} transition-transform duration-200 ${active && !s.accent ? "-translate-y-0.5" : ""}`} />
                 <span className="leading-none">{s.label}</span>
               </div>
             </Link>

@@ -24,7 +24,7 @@ export function ProfitTiles({
     },
   ];
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-3">
       {tiles.map((t) => (
         <div key={t.label} className="rounded-2xl bg-card border border-border p-4 shadow-sm">
           <p className="text-sm text-fg-muted">{t.label}</p>

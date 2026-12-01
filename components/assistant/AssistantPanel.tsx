@@ -228,7 +228,7 @@ export default function AssistantPanel() {
               messages.map((m, i) => {
                 const isLast = i === messages.length - 1;
                 return (
-                  <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                  <div key={i} className={`animate-fade-up ${m.role === "user" ? "flex justify-end" : "flex justify-start"}`}>
                     <div className="max-w-[88%]">
                       <div
                         className={

@@ -53,7 +53,7 @@ export function QuickActions() {
           aria-label="Бързи действия"
           className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 flex h-14 w-14 items-center justify-center rounded-full bg-terracotta text-white shadow-lg transition-transform active:scale-95 md:bottom-6 md:right-6"
         >
-          <Plus className="h-7 w-7" />
+          <Plus className={`h-7 w-7 transition-transform duration-200 ${open ? "rotate-45" : ""}`} />
         </button>
       </Drawer.Trigger>
       <Drawer.Portal>
